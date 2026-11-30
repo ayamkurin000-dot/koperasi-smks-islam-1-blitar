@@ -45,6 +45,9 @@ th,td{padding:8px;text-align:right;border-bottom:1px solid var(--line);white-spa
 tr.on td{background:var(--acs);font-weight:600}th{color:var(--muted);font-weight:500}
 svg text{fill:var(--muted);font-size:11px}
 .hide{display:none}
+.cb{position:relative}.cb input{padding-right:42px}#nb{position:absolute;right:0;top:0;height:100%;width:42px;background:none;border:0;color:var(--muted);font-size:16px}
+#nl{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:5}
+#nl li{padding:10px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.3}#nl li.on,#nl li:hover{background:var(--acs)}
 .rk td,.rk th{padding:7px 8px}.rk td:nth-child(2),.rk th:nth-child(2){text-align:left;white-space:normal}.rk td.n{color:var(--muted)}
 .rk .neg{color:var(--wr);font-weight:600}.rk .z{color:var(--muted)}
 .tg{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}.tg .chip.on{background:var(--ac);color:#fff}
@@ -82,7 +85,7 @@ tr.on td{background:var(--acs)!important;font-weight:700}
 </style></head><body><header id="hd"><img src="icon-192.png" alt="Logo SMK Islam 1 Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button></header>
 <div class="w">
 <div id="lg" class="card login"><div class="hi">Cek Posisi Keuangan</div><div class="sub">Pilih nama Anda, lalu masukkan PIN dari pengurus.</div>
-<label for="no">No. Anggota dan Nama</label><input id="no" list="nl" placeholder="Ketik atau pilih nama / no. anggota" autocomplete="off" autocapitalize="none" spellcheck="false"><datalist id="nl"></datalist>
+<label for="no">No. Anggota dan Nama</label><div class="cb"><input id="no" role="combobox" aria-expanded="false" aria-controls="nl" placeholder="Ketuk untuk memilih, atau ketik nama / no." autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" class="hide" role="listbox"></ul></div>
 <label for="pin" id="pl">PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="characters"><label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" onchange="document.getElementById('pin').type=this.checked?'text':'password'"> Tampilkan PIN</label>
 <div class="err" id="er"></div><button class="btn" id="go">Masuk</button></div>
 <div id="ap" class="hide"></div></div>
@@ -107,7 +110,22 @@ const WAJIB_STD=25000;
 let ADMK=null;
 const AD='admin';
 const nlbl=k=>ROSTER&&ROSTER[k]?k+' – '+ROSTER[k]:k;
-function fillNo(){const l=$('#nl');Object.keys(DB).sort((a,b)=>a-b).forEach(k=>{const o=document.createElement('option');o.value=nlbl(k);l.appendChild(o)})}
+let hi=-1;
+function closeL(){$('#nl').classList.add('hide');$('#no').setAttribute('aria-expanded','false');hi=-1}
+function showL(all){const t=$('#no').value.trim().toLowerCase(),ks=Object.keys(DB).sort((a,b)=>a-b),ex=ks.some(k=>nlbl(k).toLowerCase()===t);
+const f=all||!t||ex?ks:ks.filter(k=>nlbl(k).toLowerCase().includes(t));hi=-1;
+if(!f.length){closeL();return}
+$('#nl').innerHTML=f.map(k=>`<li role="option" data-k="${k}">${esc(nlbl(k))}</li>`).join('');$('#nl').classList.remove('hide');$('#nl').scrollTop=0;$('#no').setAttribute('aria-expanded','true')}
+function pick(k){$('#no').value=nlbl(k);closeL();lbl();$('#pin').focus()}
+function fillNo(){const n=$('#no'),l=$('#nl');
+n.addEventListener('focus',()=>showL(false));n.addEventListener('input',()=>showL(false));
+$('#nb').addEventListener('click',()=>{if(l.classList.contains('hide')){n.focus();showL(true)}else closeL()});
+l.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(li.dataset.k)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cb'))closeL()});
+n.addEventListener('keydown',e=>{const li=[...l.children],open=!l.classList.contains('hide');
+if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)showL(true);const L2=[...l.children];if(!L2.length)return;hi=(hi+(e.key==='ArrowDown'?1:-1)+L2.length)%L2.length;L2.forEach((x,i)=>x.classList.toggle('on',i===hi));L2[hi].scrollIntoView({block:'nearest'})}
+else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{closeL();$('#pin').focus()}}
+else if(e.key==='Escape'||e.key==='Tab')closeL()})}
 function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
 const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
 const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
@@ -145,7 +163,7 @@ try{if(adm){ADMK=await admKey(pin);fail=0;idleReset();$('#lg').classList.add('hi
 else{const r=DB[no];if(!r)throw 0;D=await dec(r,no,pin);R=calc(D);sel=11;fail=0;try{localStorage.setItem('no',no)}catch(x){}idleReset();$('#lg').classList.add('hide');$('#ap').classList.remove('hide');draw()}}
 catch(e){ADMK=null;fail++;if(fail>=5){lockT=Date.now()+30000;fail=0}$('#er').textContent=adm?'Kata sandi admin tidak cocok.':'Nama atau PIN tidak cocok.'}
 b.disabled=false;b.textContent='Masuk'};
-['no','pin'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()}));
+$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function chart(){const W=640,H=200,L=8,T=14,B=26,max=Math.max(...R.map(r=>Math.max(r.tot,r.p)),1),x=i=>L+i*(W-2*L)/11,y=v=>T+(H-T-B)*(1-v/max);
 const line=(f,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${R.map((r,i)=>x(i)+','+y(f(r))).join(' ')}"/>`;
 return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grafik simpanan dan pinjaman per bulan">
