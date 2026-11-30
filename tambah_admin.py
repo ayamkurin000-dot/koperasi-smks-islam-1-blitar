@@ -6,9 +6,9 @@ Cara pakai (dijalankan oleh pengurus, di komputer, bukan di server):
   pip install cryptography
   python3 tambah_admin.py pin.csv
 
-pin.csv = satu baris per anggota:  no_anggota,PIN
-  1,AB12CD
-  2,XY98ZZ
+pin.csv = satu baris per anggota: no_anggota,...,PIN (kolom pertama = nomor, kolom terakhir = PIN)
+  1,"Drs. H. Solihin, M.Ap.",AB12CD
+  2,Budi,XY98ZZ
 
 Skrip akan:
   1. Membuka data tiap anggota memakai PIN-nya (PIN salah -> dilewati dan dilaporkan).
@@ -19,7 +19,7 @@ Skrip akan:
 Skrip aman dijalankan ulang (mis. setelah data bulan baru dibuat).
 JANGAN upload pin.csv ke GitHub.
 """
-import argparse, base64, getpass, hashlib, json, os, re, shutil, sys
+import argparse, base64, csv, getpass, hashlib, json, os, re, shutil, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ITER = 200000
@@ -62,10 +62,15 @@ def main():
         old_roster = json.loads(mr.group(1))
 
     pins = {}
-    for line in open(a.pins, encoding="utf-8-sig"):
-        parts = [x.strip() for x in re.split(r"[,;\t]", line.strip())]
-        if len(parts) >= 2 and parts[0].isdigit():
-            pins[parts[0]] = parts[1].upper()
+    with open(a.pins, encoding="utf-8-sig", newline="") as f:
+        sample = f.readline()
+        f.seek(0)
+        delim = ";" if sample.count(";") > sample.count(",") else ("\t" if "\t" in sample else ",")
+        for row in csv.reader(f, delimiter=delim):
+            row = [x.strip() for x in row if x.strip()]
+            # kolom pertama = no anggota, kolom terakhir = PIN (nama di tengah boleh berkoma)
+            if len(row) >= 2 and row[0].isdigit():
+                pins[row[0]] = row[-1].upper()
 
     # kunci admin: satu salt untuk semua, satu blok pemeriksa kata sandi
     salt = os.urandom(16)
