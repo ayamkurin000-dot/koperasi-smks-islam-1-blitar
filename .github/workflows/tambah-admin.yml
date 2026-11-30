@@ -1,1 +1,36 @@
+name: Tambah akun admin
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tambah-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install cryptography
+
+      - name: Jalankan skrip
+        env:
+          PIN_CSV: ${{ secrets.PIN_CSV }}
+          ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
+        run: |
+          printf '%s\n' "$PIN_CSV" > /tmp/pin.csv
+          python tambah_admin.py /tmp/pin.csv --admin-pass "$ADMIN_PASS"
+          rm -f /tmp/pin.csv index.html.bak
+
+      - name: Simpan index.html ke repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git commit -m "Tambah akun admin dan daftar nama" || echo "Tidak ada perubahan"
+          git push
