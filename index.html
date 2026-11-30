@@ -68,7 +68,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top{position:relative;justify-content:center;text-align:center}.top>div{padding:0 64px}.top .out{position:absolute;right:0;top:0}
 #thb{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;padding:0}
 .c0{--h:229,72,77}.c1{--h:240,140,27}.c2{--h:184,135,0}.c3{--h:47,158,68}.c4{--h:28,155,181}.c5{--h:59,111,212}.c6{--h:123,75,183}.c7{--h:194,52,122}
-tr.on td{background:var(--acs)!important;font-weight:700}
+tr.on td{background:var(--acs)!important;background:color-mix(in srgb,var(--ac) 32%,var(--card))!important;font-weight:700}
+tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
 [data-tb="1"] tr:nth-child(even) td{background:var(--acs)}
 [data-tb="2"] th{background:rgb(var(--h,31,122,77));color:#fff;border-color:transparent}
 [data-tb="3"] td{background:rgba(var(--h,128,128,128),.14)}[data-tb="3"] th{background:rgba(var(--h,128,128,128),.34);color:var(--text)}
@@ -81,6 +82,14 @@ tr.on td{background:var(--acs)!important;font-weight:700}
 .sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sw .s{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0}
 .sw .on{outline:3px solid var(--ac);outline-offset:2px}
 .op{padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--text);font-size:13px}.op.on{background:var(--ac);color:var(--acf,#fff);border-color:var(--ac);outline:0}
+:root{--zb:var(--acs)}
+@supports (color:color-mix(in srgb,red 10%,blue)){:root{--zb:color-mix(in srgb,var(--ac) 15%,var(--card))}}
+[data-tb] .ov tr:nth-child(odd) td{background:transparent}
+[data-tb] .ov tr:nth-child(even) td{background:var(--zb)}
+[data-tb="3"] .ov tr:nth-child(odd) td{background:rgba(var(--h,128,128,128),.06)}
+[data-tb="3"] .ov tr:nth-child(even) td{background:rgba(var(--h,128,128,128),.25)}
+[data-tb="5"] .ov tr:nth-child(odd) td{background:var(--bg)}
+[data-tb="5"] .ov tr:nth-child(even) td{background:var(--zb)}
 .rs{width:100%;margin-top:18px;padding:11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
 </style></head><body><header id="hd"><img src="icon-192.png" alt="Logo SMK Islam 1 Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button></header>
 <div class="w">
