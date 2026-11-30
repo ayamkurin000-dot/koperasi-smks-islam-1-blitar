@@ -194,13 +194,13 @@ fillNo();['input','change'].forEach(e=>$('#no').addEventListener(e,lbl));try{con
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{const bn=$('#ib'),tx=$('#ibt'),go=$('#ibg'),x=$('#ibx');let ev=null;
 const stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ua=navigator.userAgent;
-let hid=0;try{hid=+localStorage.getItem('ibx')||0}catch(e){}
-if(stand||Date.now()-hid<6048e5)return;
+let hid=0,inst=0;try{if(stand)localStorage.setItem('inst','1');hid=+localStorage.getItem('ibx')||0;inst=localStorage.getItem('inst')}catch(e){}
+if(stand||inst||Date.now()-hid<6048e5)return;
 const show=(m,b)=>{tx.innerHTML=m;go.textContent=b;bn.classList.add('on');document.body.classList.add('ib')};
 const off=()=>{bn.classList.remove('on');document.body.classList.remove('ib')};
 const hide=()=>{off();try{localStorage.setItem('ibx',Date.now())}catch(e){}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('<b>Pasang di HP Anda</b><span>Cek simpanan lebih cepat, tinggal ketuk ikon di layar utama.</span>','Pasang')});
-addEventListener('appinstalled',off);
+addEventListener('appinstalled',()=>{try{localStorage.setItem('inst','1')}catch(e){}off()});
 go.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null}hide()};x.onclick=hide;
 if(/iphone|ipad|ipod/i.test(ua))show('<b>Pasang di HP Anda</b><span>Buka lewat Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih “Tambah ke Layar Utama”.</span>','Mengerti');
 else if(/android/i.test(ua))setTimeout(()=>{if(!ev)show('<b>Pasang di HP Anda</b><span>Ketuk menu ⋮ di pojok browser, lalu pilih “Pasang aplikasi” atau “Tambahkan ke layar utama”.</span>','Mengerti')},3000);
