@@ -199,11 +199,11 @@ if(stand||inst||Date.now()-hid<6048e5)return;
 const show=(m,b)=>{tx.innerHTML=m;go.textContent=b;bn.classList.add('on');document.body.classList.add('ib')};
 const off=()=>{bn.classList.remove('on');document.body.classList.remove('ib')};
 const hide=()=>{off();try{localStorage.setItem('ibx',Date.now())}catch(e){}};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('<b>Pasang di HP Anda</b><span>Cek simpanan lebih cepat, tinggal ketuk ikon di layar utama.</span>','Pasang')});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('<b>Pasang Koperasi SMKS Islam 1 Kota Blitar</b><span>Cek simpanan lebih cepat, tinggal ketuk ikon di layar utama.</span>','Pasang')});
 addEventListener('appinstalled',()=>{try{localStorage.setItem('inst','1')}catch(e){}off()});
 go.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null}hide()};x.onclick=hide;
-if(/iphone|ipad|ipod/i.test(ua))show('<b>Pasang di HP Anda</b><span>Buka lewat Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih “Tambah ke Layar Utama”.</span>','Mengerti');
-else if(/android/i.test(ua))setTimeout(()=>{if(!ev)show('<b>Pasang di HP Anda</b><span>Ketuk menu ⋮ di pojok browser, lalu pilih “Pasang aplikasi” atau “Tambahkan ke layar utama”.</span>','Mengerti')},3000);
+if(/iphone|ipad|ipod/i.test(ua))show('<b>Pasang Koperasi SMKS Islam 1 Kota Blitar</b><span>Buka lewat Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih “Tambah ke Layar Utama”.</span>','Mengerti');
+else if(/android/i.test(ua))setTimeout(()=>{if(!ev)show('<b>Pasang Koperasi SMKS Islam 1 Kota Blitar</b><span>Ketuk menu ⋮ di pojok browser, lalu pilih “Pasang aplikasi” atau “Tambahkan ke layar utama”.</span>','Mengerti')},3000);
 })();
 (()=>{
 const AC=[['Hijau','#1f7a4d'],['Biru','#1e6fb8'],['Ungu','#7b4bb7'],['Oranye','#c2570c'],['Merah','#b3263a'],['Teal','#0e7c86']];
