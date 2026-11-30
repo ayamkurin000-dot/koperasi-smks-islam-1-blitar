@@ -99,6 +99,9 @@ tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
 .fb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:16px;background:var(--card);color:var(--text);border:2px solid var(--ac);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ac),0 6px 14px rgba(0,0,0,.18);transition:transform .15s}
 .fb:active{transform:scale(.97)}.fb .ic{font-size:24px;line-height:1}.fb b{font-size:14px;line-height:1.25;text-align:center}.fb small{font-size:11px;color:var(--muted)}
 .fb.on{background:var(--ac);color:var(--acf,#fff);border-color:#f3c43c;box-shadow:0 0 0 3px var(--card),0 0 0 5px #f3c43c,0 6px 16px rgba(0,0,0,.3)}.fb.on small{color:inherit;opacity:.85}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid}
+.bd.k{color:var(--wr);border-color:var(--wr)}.bd.l{color:var(--c2);border-color:var(--c2)}.bd.n{color:var(--muted);border-color:var(--line);white-space:normal}
+.rk td.ex{text-align:left;white-space:normal}.rk td.ex>div{padding:2px 0;line-height:1.5}.rk td.ex>div+div{border-top:1px dashed var(--line)}
 .rs{width:100%;margin-top:18px;padding:11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
 </style></head><body><header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button></header>
 <div class="w">
@@ -157,14 +160,37 @@ async function loadAll(){const ks=Object.keys(DB).sort((a,b)=>a-b);nOpen=0;
 const rs=await Promise.all(ks.map(async k=>{const r=DB[k];if(!r||!r.ac)return null;try{const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(r.ai)},ADMK,b64(r.ac))));return{d,r:calc(d)}}catch(e){return null}}));
 ALL=rs.map((x,i)=>x?{n:+ks[i],nm:x.d.nm,R:x.r,m:x.d.m}:null).filter(Boolean);nOpen=ALL.length;view='rekap'}
 let lastNo=null;
-function admSel(){const ks=Object.keys(DB).sort((a,b)=>a-b),m=view==='m';return`<div class="card adm"><div class="adm-t">Mode admin</div><div class="ab"><button class="fb ${m?'':'on'}" id="bR"><span class="ic">📊</span><b>Rekap Keseluruhan</b><small>Semua anggota</small></button><button class="fb ${m?'on':''}" id="bM"><span class="ic">👤</span><b>Tampilan Per Anggota</b><small>Pilih satu anggota</small></button></div>${m?`<label for="as" style="margin-top:16px">Pilih anggota</label><select id="as">${ks.map(k=>`<option value="${k}" ${D&&D.n==k?'selected':''}>${k}${ROSTER&&ROSTER[k]?' – '+esc(ROSTER[k]):''}</option>`).join('')}</select>`:''}</div>`}
-function bindAdm(){$('#bR').onclick=()=>{view='rekap';D=null;drawRekap()};$('#bM').onclick=()=>{if(view!=='m')openM(lastNo||Object.keys(DB).sort((a,b)=>a-b)[0])};const a=$('#as');if(a)a.onchange=e=>openM(e.target.value)}
+function admSel(){const ks=Object.keys(DB).sort((a,b)=>a-b),m=view==='m';return`<div class="card adm"><div class="adm-t">Mode admin</div><div class="ab"><button class="fb ${view==='rekap'?'on':''}" id="bR"><span class="ic">📊</span><b>Rekap Keseluruhan</b><small>Semua anggota</small></button><button class="fb ${m?'on':''}" id="bM"><span class="ic">👤</span><b>Tampilan Per Anggota</b><small>Pilih satu anggota</small></button><button class="fb ${view==='cat'?'on':''}" id="bC" style="grid-column:1/-1"><span class="ic">📝</span><b>Catatan Setoran</b><small>Sukarela tidak rutin · Wajib tidak sesuai target</small></button></div>${m?`<label for="as" style="margin-top:16px">Pilih anggota</label><select id="as">${ks.map(k=>`<option value="${k}" ${D&&D.n==k?'selected':''}>${k}${ROSTER&&ROSTER[k]?' – '+esc(ROSTER[k]):''}</option>`).join('')}</select>`:''}</div>`}
+function bindAdm(){$('#bC').onclick=()=>{view='cat';D=null;drawCat()};$('#bR').onclick=()=>{view='rekap';D=null;drawRekap()};$('#bM').onclick=()=>{if(view!=='m')openM(lastNo||Object.keys(DB).sort((a,b)=>a-b)[0])};const a=$('#as');if(a)a.onchange=e=>openM(e.target.value)}
+const cutSuk=L=>{const n=L.length;let c=0;if(!n)return 11;for(let i=0;i<L[0].m.length;i++)if(L.filter(a=>a.m[i][2]>0||a.m[i][3]>0).length>=Math.max(3,Math.ceil(n*.05)))c=i;return c};
+function analisaSuk(a,c){const v=a.m.slice(0,c+1).map(x=>x[2]),f=new Map();v.forEach((x,i)=>{const e=f.get(x)||{n:0,i};e.n++;f.set(x,e)});
+const r=[...f.entries()].sort((p,q)=>q[1].n-p[1].n||((q[0]!==0)-(p[0]!==0))||p[1].i-q[1].i)[0][0];
+return{r,ex:v.map((x,i)=>[i,x]).filter(z=>z[1]!==r)}}
+function analisaWj(a){const nb=a.m.length,tg=WAJIB_STD*nb,tot=a.m.reduce((t,x)=>t+x[1],0),kos=[],krg=[],lbh=[];
+a.m.forEach((x,i)=>{const w=x[1];if(w===0)kos.push(i);else if(w<WAJIB_STD)krg.push([i,w]);else if(w>WAJIB_STD)lbh.push([i,w])});
+return{nb,tg,tot,d:tot-tg,kos,krg,lbh,ada:kos.length+krg.length+lbh.length>0}}
+const bs=i=>BL[i].slice(0,3);
+let catF='all';
+function drawCat(){const L=ALL||[],last=L.length?L[0].R.length-1:11,bln=BL[last];
+const cs=cutSuk(L),S0=L.map(a=>({n:a.n,nm:a.nm,...analisaSuk(a,cs)})).filter(a=>a.ex.length);
+const S=S0.map(a=>({...a,ex:a.ex.filter(z=>catF==='up'?z[1]>a.r:catF==='dn'?z[1]<a.r:true)})).filter(a=>a.ex.length).sort((a,b)=>a.n-b.n);
+const W=L.map(a=>({n:a.n,nm:a.nm,...analisaWj(a)})).filter(w=>w.d!==0||w.ada).sort((a,b)=>{const q=w=>w.d<0?0:w.d>0?1:2;return q(a)-q(b)||Math.abs(b.d)-Math.abs(a.d)||a.n-b.n});
+const nEx=S0.reduce((t,a)=>t+a.ex.length,0),tg=WAJIB_STD*(L.length?L[0].m.length:12);
+const sukBd=(a,z)=>{const v=z[1],d=v-a.r;return`<div><b>${bs(z[0])}</b> · ${rp(v)} ${v===0?'<span class="bd k">tidak setor</span>':d>0?`<span class="bd l">lebih ${rp(d)}</span>`:`<span class="bd k">kurang ${rp(-d)}</span>`}</div>`};
+const wjTxt=w=>[w.kos.length?`Tidak setor: ${w.kos.map(bs).join(', ')}`:'',w.krg.length?`Kurang: ${w.krg.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:'',w.lbh.length?`Lebih: ${w.lbh.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:''].filter(Boolean).map(t=>`<div>${t}</div>`).join('');
+const wjBd=w=>w.d<0?`<span class="bd k">Kurang ${rp(-w.d)}</span>`:w.d>0?`<span class="bd l">Lebih ${rp(w.d)}</span>`:`<span class="bd n">Total pas, bulan tak rata</span>`;
+$('#ap').innerHTML=admSel()+`<div class="top"><div><div class="sub">Catatan pengurus</div><div class="hi">Catatan Setoran</div><div class="sub">Januari–${bln} 2025 · ${L.length} anggota</div></div><button class="out" id="ot">Keluar</button></div>
+<div class="g"><div class="k"><small>Sukarela tidak rutin</small><b>${S0.length} <span style="font-size:14px;font-weight:500;color:var(--muted)">anggota · ${nEx} bulan</span></b></div><div class="k ${W.length?'w2':''}"><small>Wajib tidak sesuai ${rp(tg)}</small><b>${W.length} <span style="font-size:14px;font-weight:500;color:var(--muted)">anggota</span></b></div></div>
+<div class="card"><h2>Simpanan sukarela tidak konsisten</h2><div class="tg"><button class="chip ${catF==='all'?'on':''}" data-cf="all">Semua</button><button class="chip ${catF==='up'?'on':''}" data-cf="up">Lebih besar dari rutin</button><button class="chip ${catF==='dn'?'on':''}" data-cf="dn">Lebih kecil / tidak setor</button></div>
+${S.length?`<div class="ov"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · rutin</th><th style="text-align:left">Bulan berbeda</th></tr>${S.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Rutin ${rp(a.r)}/bln</div></td><td class="ex">${a.ex.map(z=>sukBd(a,z)).join('')}</td></tr>`).join('')}</table></div><div class="note">Nominal rutin = setoran sukarela yang paling sering dalam setahun. Bulan yang nominalnya lain dicatat di sini.${cs<last?` Bulan ${bs(cs+1)}–${bs(last)} tidak dianalisis karena setoran sukarelanya belum terisi.`:''}</div>`:'<div class="ok">Tidak ada setoran sukarela yang berbeda dari kebiasaan.</div>'}</div>
+<div class="card"><h2>Catatan simpanan wajib</h2>${W.length?`<div class="ov"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · total</th><th style="text-align:left">Catatan</th></tr>${W.map(w=>`<tr><td class="n">${w.n}</td><td>${esc(w.nm)}<div class="note" style="margin:2px 0 0">Total ${rp(w.tot)}</div></td><td class="ex"><div>${wjBd(w)}</div>${wjTxt(w)}</td></tr>`).join('')}</table></div><div class="note">Patokan: ${rp(WAJIB_STD)} × ${L.length?L[0].m.length:12} bulan = ${rp(tg)} per tahun. Anggota yang total dan setiap bulannya sesuai tidak ditampilkan.</div>`:`<div class="ok">Semua anggota sesuai ${rp(tg)} per tahun.</div>`}</div>`;
+document.querySelectorAll('[data-cf]').forEach(e=>e.onclick=()=>{catF=e.dataset.cf;drawCat()});
+$('#ot').onclick=out;bindAdm()}
 function drawRekap(){const tot=Object.keys(DB).length,L=ALL||[],last=L.length?L[0].R.length-1:11,bln=BL[last];
-const A=L.map(a=>({n:a.n,nm:a.nm,p:Math.max(a.R[last].p,0),pb:a.R[last].pb2,an:a.R[last].an,s:a.R[last].s,
- kw:a.m.map((x,i)=>[i,WAJIB_STD-x[1]]).filter(z=>z[1]>0)}));
+const A=L.map(a=>({n:a.n,nm:a.nm,p:Math.max(a.R[last].p,0),pb:a.R[last].pb2,an:a.R[last].an,s:a.R[last].s}));
 const sP=A.reduce((t,a)=>t+a.p,0),nP=A.filter(a=>a.p>0).length,sB=A.reduce((t,a)=>t+a.pb,0);
 const P=A.slice().sort(srt==='no'?(a,b)=>a.n-b.n:(a,b)=>b.p-a.p||a.n-b.n);
-const W=A.filter(a=>a.kw.length).map(a=>({...a,tk:a.kw.reduce((t,z)=>t+z[1],0)})).sort((a,b)=>b.tk-a.tk||a.n-b.n);
+const cs=cutSuk(L),nS=L.filter(a=>analisaSuk(a,cs).ex.length).length,nW=L.filter(a=>{const w=analisaWj(a);return w.d!==0||w.ada}).length;
 const M=A.filter(a=>a.s<0).sort((a,b)=>a.s-b.s||a.n-b.n);
 const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-nOpen} dari ${tot} anggota belum bisa dibuka admin.</b><div class="note">Jalankan workflow “Tambah akun admin” di GitHub (dengan PIN_CSV terbaru) supaya rekap ini lengkap.</div></div>`:'';
 $('#ap').innerHTML=admSel()+`<div class="top"><div><div class="sub">Rekap pengurus</div><div class="hi">Seluruh Anggota</div><div class="sub">Posisi per akhir ${bln} 2025 · ${nOpen} anggota</div></div><button class="out" id="ot">Keluar</button></div>${warn}
@@ -172,9 +198,9 @@ $('#ap').innerHTML=admSel()+`<div class="top"><div><div class="sub">Rekap pengur
 <div class="card"><h2>Rincian peminjam</h2><div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>
 <div class="ov sc"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table></div>
 <div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div></div>
-<div class="card"><h2>Simpanan wajib yang masih kurang</h2>${W.length?`<div class="ov"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Bulan kurang</th><th>Kurang</th></tr>${W.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td style="text-align:left;white-space:normal">${a.kw.map(z=>BL[z[0]].slice(0,3)+(z[1]<WAJIB_STD?' ('+rp(z[1])+')':'')).join(', ')}</td><td class="neg">${rp(a.tk)}</td></tr>`).join('')}</table></div><div class="note">Dihitung dari bulan yang setoran wajibnya kurang dari ${rp(WAJIB_STD)}.</div>`:'<div class="ok">Tidak ada simpanan wajib yang kurang.</div>'}</div>
+<div class="card"><h2>Catatan setoran</h2><div class="note" style="margin:0 0 10px">${nS} anggota dengan sukarela tidak rutin · ${nW} anggota dengan wajib tidak sesuai ${rp(WAJIB_STD*(L.length?L[0].m.length:12))}</div><button class="chip on" id="gc">Buka Catatan Setoran →</button></div>
 <div class="card"><h2>Simpanan sukarela minus</h2>${M.length?`<div class="ov"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table></div><div class="note">Saldo per akhir ${bln} 2025.</div>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>'}</div>`;
-document.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{srt=e.dataset.st;drawRekap()});
+document.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{srt=e.dataset.st;drawRekap()});$('#gc').onclick=()=>{view='cat';drawCat()};
 $('#ot').onclick=out;bindAdm()}
 $('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
@@ -192,7 +218,7 @@ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grafik s
 <line x1="${x(sel)}" x2="${x(sel)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3"/>
 <circle cx="${x(sel)}" cy="${y(R[sel].tot)}" r="5" fill="var(--c1)"/><circle cx="${x(sel)}" cy="${y(R[sel].p)}" r="5" fill="var(--wr)"/>
 ${R.map((r,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${BL[i].slice(0,3)}</text><rect data-i="${i}" x="${x(i)-18}" y="0" width="36" height="${H}" fill="transparent" style="cursor:pointer"/>`).join('')}</svg>`}
-function draw(){if(ADMK&&view==='rekap'){drawRekap();return}const r=R[sel],sel_=BL[sel],sl=r.tot-r.p;const parts=[['Simpanan Pokok',r.pok,'--c1'],['Simpanan Wajib',r.w,'--c2'],['Simpanan Sukarela',r.s,'--c3'],['Simpanan Khusus',r.k,'--c4']];
+function draw(){if(ADMK&&view==='rekap'){drawRekap();return}if(ADMK&&view==='cat'){drawCat();return}const r=R[sel],sel_=BL[sel],sl=r.tot-r.p;const parts=[['Simpanan Pokok',r.pok,'--c1'],['Simpanan Wajib',r.w,'--c2'],['Simpanan Sukarela',r.s,'--c3'],['Simpanan Khusus',r.k,'--c4']];
 const paid=r.pt>0?Math.min(100,Math.max(0,(r.pt-r.p)/r.pt*100)):0;
 $('#ap').innerHTML=(ADMK?admSel():'')+`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2025</div></div><button class="out" id="ot">Keluar</button></div>
 <div class="chips">${BL.map((m,i)=>`<button class="chip ${i===sel?'on':''}" data-i="${i}">${m.slice(0,3)}</button>`).join('')}</div>
