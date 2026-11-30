@@ -82,7 +82,7 @@ tr.on td{background:var(--acs)!important;font-weight:700}
 </style></head><body><header id="hd"><img src="icon-192.png" alt="Logo SMK Islam 1 Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button></header>
 <div class="w">
 <div id="lg" class="card login"><div class="hi">Cek Posisi Keuangan</div><div class="sub">Pilih nama Anda, lalu masukkan PIN dari pengurus.</div>
-<label for="no">No. Anggota dan Nama</label><select id="no"></select>
+<label for="no">No. Anggota dan Nama</label><input id="no" list="nl" placeholder="Ketik atau pilih nama / no. anggota" autocomplete="off" autocapitalize="none" spellcheck="false"><datalist id="nl"></datalist>
 <label for="pin" id="pl">PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="characters"><label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" onchange="document.getElementById('pin').type=this.checked?'text':'password'"> Tampilkan PIN</label>
 <div class="err" id="er"></div><button class="btn" id="go">Masuk</button></div>
 <div id="ap" class="hide"></div></div>
@@ -106,9 +106,12 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const WAJIB_STD=25000;
 let ADMK=null;
 const AD='admin';
-function fillNo(){const s=$('#no'),ks=Object.keys(DB).sort((a,b)=>a-b);s.add(new Option('Pilih nama anggota…',''));
-ks.forEach(k=>s.add(new Option(ROSTER&&ROSTER[k]?k+' – '+ROSTER[k]:k,k)));if(ADM)s.add(new Option('🔑 Pengurus (Admin)',AD))}
-function lbl(){const a=$('#no').value===AD;$('#pl').textContent=a?'Kata sandi admin':'PIN';$('#pin').autocapitalize=a?'off':'characters'}
+const nlbl=k=>ROSTER&&ROSTER[k]?k+' – '+ROSTER[k]:k;
+function fillNo(){const l=$('#nl');Object.keys(DB).sort((a,b)=>a-b).forEach(k=>{const o=document.createElement('option');o.value=nlbl(k);l.appendChild(o)})}
+function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
+const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
+const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
+function lbl(){const a=resolveNo()===AD;$('#pl').textContent=a?'Kata sandi admin':'PIN';$('#pin').autocapitalize=a?'off':'characters'}
 async function admKey(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw+':ADMIN'),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ADM.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
 await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ADM.i)},k,b64(ADM.c));return k}
@@ -134,9 +137,9 @@ $('#ap').innerHTML=admSel()+`<div class="top"><div><div class="sub">Rekap pengur
 <div class="card"><h2>Simpanan sukarela minus</h2>${M.length?`<div class="ov"><table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table></div><div class="note">Saldo per akhir ${bln} 2025.</div>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>'}</div>`;
 document.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{srt=e.dataset.st;drawRekap()});
 $('#ot').onclick=out;$('#as').onchange=e=>e.target.value?openM(e.target.value):(view='rekap',D=null,drawRekap())}
-$('#go').onclick=async()=>{const no=$('#no').value,adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
+$('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
-if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dan isi PIN.';return}
+if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dari daftar dan isi PIN.';return}
 b.disabled=true;b.textContent='Memeriksa…';
 try{if(adm){ADMK=await admKey(pin);fail=0;idleReset();$('#lg').classList.add('hide');$('#ap').classList.remove('hide');D=null;await loadAll();draw()}
 else{const r=DB[no];if(!r)throw 0;D=await dec(r,no,pin);R=calc(D);sel=11;fail=0;try{localStorage.setItem('no',no)}catch(x){}idleReset();$('#lg').classList.add('hide');$('#ap').classList.remove('hide');draw()}}
@@ -166,10 +169,10 @@ ${R.map(x=>`<tr class="${x.i===sel?'on':''}"><td class="c0">${BL[x.i]}</td><td c
 <div class="note">Saham dihitung dari total simpanan tiap bulan dibagi Rp15.000. Bila ada selisih, hubungi pengurus koperasi.</div></div>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;draw()});
 $('#ot').onclick=out;if(ADMK)$('#as').onchange=e=>e.target.value?openM(e.target.value):(view='rekap',D=null,drawRekap())}
-function out(){R=D=ADMK=ALL=null;view='rekap';clearTimeout(idle);$('#ap').classList.add('hide');$('#ap').innerHTML='';$('#lg').classList.remove('hide');$('#pin').value=''}
+function out(){R=D=ADMK=ALL=null;view='rekap';clearTimeout(idle);$('#ap').classList.add('hide');$('#ap').innerHTML='';$('#lg').classList.remove('hide');$('#pin').value='';if(/^admin$/i.test($('#no').value.trim()))$('#no').value='';lbl()}
 function idleReset(){clearTimeout(idle);idle=setTimeout(out,180000)}
 ['click','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{if(D||ADMK)idleReset()}));
-fillNo();$('#no').onchange=lbl;try{$('#no').value=localStorage.getItem('no')||''}catch(e){}lbl();
+fillNo();['input','change'].forEach(e=>$('#no').addEventListener(e,lbl));try{const sv=localStorage.getItem('no');if(sv&&DB[sv])$('#no').value=nlbl(sv)}catch(e){}lbl();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{const bn=$('#ib'),tx=$('#ibt'),go=$('#ibg'),x=$('#ibx');let ev=null;
 const stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ua=navigator.userAgent;
