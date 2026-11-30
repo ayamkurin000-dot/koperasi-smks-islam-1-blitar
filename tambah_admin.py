@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tambah akun admin + daftar nama (dropdown) ke index.html.
+Tambah akun admin + daftar nama (dropdown) ke data.js.
 
 Cara pakai (dijalankan oleh pengurus, di komputer, bukan di server):
   pip install cryptography
@@ -14,7 +14,7 @@ Skrip akan:
   1. Membuka data tiap anggota memakai PIN-nya (PIN salah -> dilewati dan dilaporkan).
   2. Menyimpan salinan data yang bisa dibuka dengan kata sandi admin.
   3. Menyimpan daftar "no - nama" untuk dropdown login.
-  4. Menulis ulang index.html (cadangan: index.html.bak).
+  4. Menulis ulang data.js (cadangan: data.js.bak). index.html tidak disentuh.
 
 Skrip aman dijalankan ulang (mis. setelah data bulan baru dibuat).
 JANGAN upload pin.csv ke GitHub.
@@ -39,7 +39,7 @@ def enc(k: bytes, plain: bytes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pins", help="file CSV: no_anggota,PIN")
-    ap.add_argument("--html", default="index.html")
+    ap.add_argument("--html", default="data.js")
     ap.add_argument("--admin-pass", help="kata sandi admin (kalau kosong, akan ditanya)")
     a = ap.parse_args()
 
@@ -100,9 +100,10 @@ def main():
             r.pop("ac", None)
 
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # tulis ulang DB; ADM dan ROSTER dibuang lalu ditulis baru (aman bila belum ada)
+    html = re.sub(r"^const (ADM|ROSTER)=.*;\n?", "", html, flags=re.M)
     html = re.sub(r"^const DB=.*;$", lambda _: "const DB=" + dump(db) + ";", html, flags=re.M)
-    html = re.sub(r"^const ADM=.*;$", lambda _: "const ADM=" + dump(adm) + ";", html, flags=re.M)
-    html = re.sub(r"^const ROSTER=.*;$", lambda _: "const ROSTER=" + dump(roster) + ";", html, flags=re.M)
+    html = html.rstrip("\n") + "\nconst ADM=" + dump(adm) + ";\nconst ROSTER=" + dump(roster) + ";\n"
 
     shutil.copyfile(a.html, a.html + ".bak")
     open(a.html, "w", encoding="utf-8").write(html)
