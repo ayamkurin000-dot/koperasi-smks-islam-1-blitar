@@ -216,7 +216,7 @@ const wjBd=w=>w.d<0?`<span class="bd k">Kurang ${rp(-w.d)}</span>`:w.d>0?`<span 
 const t1=S.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · rutin</th><th style="text-align:left">Bulan berbeda</th></tr>${S.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Rutin ${rp(a.r)}/bln</div></td><td class="ex">${a.ex.map(z=>sukBd(a,z)).join('')}</td></tr>`).join('')}</table><div class="note">Nominal rutin = setoran sukarela yang paling sering dalam setahun. Bulan yang nominalnya lain dicatat di sini.${cs<last?` Bulan ${bs(cs+1)}–${bs(last)} tidak dianalisis karena setoran sukarelanya belum terisi.`:''}</div>`:'<div class="ok">Tidak ada setoran sukarela yang berbeda dari kebiasaan.</div>';
 const t2=W.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · total</th><th style="text-align:left">Catatan</th></tr>${W.map(w=>`<tr><td class="n">${w.n}</td><td>${esc(w.nm)}<div class="note" style="margin:2px 0 0">Total ${rp(w.tot)}</div></td><td class="ex"><div>${wjBd(w)}</div>${wjTxt(w)}</td></tr>`).join('')}</table><div class="note">Patokan: ${rp(WAJIB_STD)} × ${L.length?L[0].m.length:12} bulan = ${rp(tg)} per tahun. Anggota yang total dan setiap bulannya sesuai tidak ditampilkan.</div>`:`<div class="ok">Semua anggota sesuai ${rp(tg)} per tahun.</div>`;
 const chips=`<div class="tg"><button class="chip ${catF==='all'?'on':''}" data-cf="all">Semua</button><button class="chip ${catF==='up'?'on':''}" data-cf="up">Lebih besar dari rutin</button><button class="chip ${catF==='dn'?'on':''}" data-cf="dn">Lebih kecil / tidak setor</button></div>`;
-return win('Simpanan sukarela tidak konsisten',`${S0.length} anggota · ${nEx} bulan tidak rutin · Januari–${bln} 2025`,t1,{k:'c1',h:'tall',head:chips})+win('Catatan simpanan wajib',`${W.length} anggota tidak sesuai ${rp(tg)} per tahun · ${L.length} anggota dianalisis`,t2,{k:'c2',h:'tall'})}
+return win('Simpanan sukarela tidak konsisten',`${S0.length} anggota · ${nEx} bulan tidak rutin · Januari–${bln} 2026`,t1,{k:'c1',h:'tall',head:chips})+win('Catatan simpanan wajib',`${W.length} anggota tidak sesuai ${rp(tg)} per tahun · ${L.length} anggota dianalisis`,t2,{k:'c2',h:'tall'})}
 const cutBy=(L,f)=>{const n=L.length;let c=-1;if(!n)return c;for(let i=0;i<L[0].m.length;i++)if(L.filter(a=>f(a.m[i])>0).length>=Math.max(3,Math.ceil(n*.05)))c=i;return c};
 const opn=(a,i)=>i?a.R[i-1].p:a.R[0].p+a.R[0].ang-a.R[0].pb;
 function analisaGap(a,ca,cj){const ang=[],jasa=[];a.m.forEach((x,i)=>{const o=opn(a,i);if(o<=0)return;if(i<=ca&&x[5]===0)ang.push([i,o]);if(i<=cj&&(x[7]+x[8])===0)jasa.push([i,o])});return{ang,jasa}}
@@ -233,7 +233,7 @@ const nt=[];if(ca<last)nt.push(`angsuran ${bs(ca+1)}–${bs(last)}`);if(cj<last)
 const tb=V.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · sisa hutang</th><th style="text-align:left">Bulan bolong</th></tr>${V.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Sisa ${rp(a.p)}</div></td><td class="ex">${cell(a)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada anggota yang bolong pada kategori ini.</div>';
 const nb=`<div class="note">Bolong = pada awal bulan anggota masih punya sisa pinjaman, tetapi angsuran (atau partisipasi jasa) bulan itu Rp0. Selama pinjaman belum lunas, jasa wajib dibayar. Nominal di tiap bulan = sisa hutang awal bulan tersebut.${nt.length?` Bulan belum terisi tidak dianalisis (${nt.join('; ')}).`:''}</div>`;
 const hd=`<div class="st">${stat('Angsuran terputus',GA.length)}${stat('Jasa pinjaman bolong',GJ.length)}</div><div class="note" style="margin:10px 0 4px">Pilih kategori</div><div class="tg" style="margin:0">${ch('all','Semua',G.length)}${ch('ang','Angsuran terputus',GA.length)}${ch('jasa','Jasa bolong',GJ.length)}${ch('both','Keduanya bolong',GB.length)}</div>`;
-return win('Angsuran &amp; Jasa Bolong',`Masih berhutang tapi tidak mengangsur / tidak bayar jasa · Januari–${bln} 2025 · ${L.length} anggota`,tb+nb,{k:'g1',h:'tall',head:hd})}
+return win('Angsuran &amp; Jasa Bolong',`Masih berhutang tapi tidak mengangsur / tidak bayar jasa · Januari–${bln} 2026 · ${L.length} anggota`,tb+nb,{k:'g1',h:'tall',head:hd})}
 const sm=(L,i,k)=>L.reduce((t,a)=>t+a.m[i][k],0);
 function keuData(L,u){const o={awal:{w:0,s:0,k:0,p:0},akhir:{pok:0,w:0,s:0,k:0,p:0},akt:{wj:0,sim:0,amb:0,kh:0,ang:0,pb:0,jp:0,js:0},bln:[]};
 L.forEach(a=>{const r0=a.R[0],rl=a.R[u];o.awal.w+=r0.w-r0.wj;o.awal.s+=r0.s-(r0.sim-r0.amb);o.awal.k+=r0.k-r0.kh;o.awal.p+=Math.max(opn(a,0),0);o.akhir.pok+=a.m[u][0];o.akhir.w+=rl.w;o.akhir.s+=rl.s;o.akhir.k+=rl.k;o.akhir.p+=Math.max(rl.p,0)});
@@ -265,8 +265,8 @@ const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-
 const tm=M.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>';
 const tp=`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table><div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div>`;
 const sc=`<div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>`;
-return warn+win('Simpanan sukarela minus',M.length?`${M.length} anggota · saldo per akhir ${bln} 2025`:`Saldo per akhir ${bln} 2025`,tm,{k:'sm'})
-+win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2025`,tp,{k:'pj',h:'lim',head:sc})}
+return warn+win('Simpanan sukarela minus',M.length?`${M.length} anggota · saldo per akhir ${bln} 2026`:`Saldo per akhir ${bln} 2026`,tm,{k:'sm'})
++win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2026`,tp,{k:'pj',h:'lim',head:sc})}
 $('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
 if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dari daftar dan isi PIN.';return}
@@ -299,12 +299,12 @@ ${R.map(x=>`<tr class="${x.i===sel?'on':''}"><td class="c0">${BL[x.i]}</td><td c
 <div class="note">Saham dihitung dari total simpanan tiap bulan dibagi Rp15.000. Bila ada selisih, hubungi pengurus koperasi.</div>`,{k:'m4',h:'tall'}]]}
 function draw(){if(ADMK){drawAdm();return}
 const r=R[sel],sel_=BL[sel];
-$('#ap').innerHTML=`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2025</div></div></div>
+$('#ap').innerHTML=`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div></div>
 ${mchips()}
 ${mkpi(r)}`+mcards(false).map(c=>`<div class="card"><h2>${c[0]}</h2>${c[1]}</div>`).join('')}
 function memHTML(){const r=R[sel],sel_=BL[sel],ks=Object.keys(DB).sort((a,b)=>a-b);
 const opts=ks.map(k=>`<option value="${k}" ${k==lastNo?'selected':''}>${k}${ROSTER&&ROSTER[k]?' – '+esc(ROSTER[k]):''}</option>`).join('');
-return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2025</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
+return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
 +mcards(true).map(c=>win(c[0],'',c[1],c[2])).join('')}
 function drawAdm(){const a=anim,r=rst;anim='';rst=null;let pn='';
 if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='keu')pn=keuHTML();
