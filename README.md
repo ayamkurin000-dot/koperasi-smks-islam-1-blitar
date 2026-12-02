@@ -24,3 +24,17 @@ PIN adalah kunci enkripsi data tiap anggota, jadi mengganti PIN berarti mengenkr
 3. Setelah itu, perbarui secret `PIN_CSV` ke PIN baru supaya workflow "Tambah akun admin" tetap bisa dipakai.
 4. Upload `index.html` versi terbaru (kolom PIN dibatasi 4 karakter) SETELAH data.js selesai diganti.
 
+
+## Laporan Keuangan (Neraca dan Rugi-Laba), khusus admin
+
+Menu **Laporan Keuangan** muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
+Angka tingkat koperasi (dana-dana, biaya, pajak, pembanding tahun lalu) diambil dari Excel tahunan lewat skrip, lalu disimpan terenkripsi di `data.js`.
+
+Setiap kali data berubah:
+1. `python3 tambah_admin.py ...` (seperti biasa; ini juga menghapus blok LAP lama karena kunci admin berubah)
+2. Buka Excel tahunan (mis. `2026.xlsm`), pastikan semua rumus sudah terhitung, lalu **Simpan**.
+3. `pip install cryptography openpyxl` (sekali saja), lalu `python3 tambah_laporan.py 2026.xlsm`. Masukkan kata sandi admin yang sama.
+4. Upload `data.js` ke GitHub. **Jangan upload file Excel.**
+
+Di aplikasi, bagian "Pemeriksaan silang dengan Excel" membandingkan hitungan aplikasi dengan angka Excel. Kalau ada selisih, cek kelengkapan data bulan atau kesamaan data aplikasi dengan Excel.
+Kas adalah angka penyeimbang (sama seperti Neraca Lajur di Excel), bukan saldo kas yang dibaca dari bank.

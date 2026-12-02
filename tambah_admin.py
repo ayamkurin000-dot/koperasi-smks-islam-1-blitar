@@ -101,7 +101,7 @@ def main():
 
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # tulis ulang DB; ADM dan ROSTER dibuang lalu ditulis baru (aman bila belum ada)
-    html = re.sub(r"^const (ADM|ROSTER)=.*;\n?", "", html, flags=re.M)
+    html = re.sub(r"^const (ADM|ROSTER|LAP)=.*;\n?", "", html, flags=re.M)
     html = re.sub(r"^const DB=.*;$", lambda _: "const DB=" + dump(db) + ";", html, flags=re.M)
     html = html.rstrip("\n") + "\nconst ADM=" + dump(adm) + ";\nconst ROSTER=" + dump(roster) + ";\n"
 
