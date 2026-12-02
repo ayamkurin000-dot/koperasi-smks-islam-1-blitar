@@ -160,7 +160,7 @@ const f=all||!t||ex?ks:/^\d+$/.test(t)?ks.filter(k=>k.startsWith(t)):ks.filter(k
 if(!f.length){closeL();return}
 $('#nl').innerHTML=f.map(k=>`<li role="option" data-k="${k}">${esc(nlbl(k))}</li>`).join('');$('#nl').classList.remove('hide');$('#nl').scrollTop=0;$('#no').setAttribute('aria-expanded','true')}
 function pick(k){$('#no').value=nlbl(k);closeL();lbl();$('#pin').focus()}
-function nameHint(){const t=$('#no').value.trim(),h=$('#nh'),k=/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t]?t:'';h.textContent=k?'→ '+ROSTER[k]:'';h.classList.toggle('hide',!k)}
+function nameHint(){const n=$('#no'),t=n.value.trim(),h=$('#nh');if(t==='0'&&ADM){n.value='admin';closeL();h.classList.add('hide');$('#pin').focus();return}const k=/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t]?t:'';h.textContent=k?'→ '+ROSTER[k]:'';h.classList.toggle('hide',!k)}
 function fillName(){const n=$('#no'),t=n.value.trim();if(/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t])n.value=nlbl(t);nameHint();lbl()}
 function fillNo(){const n=$('#no'),l=$('#nl');n.addEventListener('input',nameHint);n.addEventListener('blur',fillName);
 n.addEventListener('focus',()=>showL(false));n.addEventListener('input',()=>showL(false));
@@ -171,7 +171,7 @@ n.addEventListener('keydown',e=>{const li=[...l.children],open=!l.classList.cont
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)showL(true);const L2=[...l.children];if(!L2.length)return;hi=(hi+(e.key==='ArrowDown'?1:-1)+L2.length)%L2.length;L2.forEach((x,i)=>x.classList.toggle('on',i===hi));L2[hi].scrollIntoView({block:'nearest'})}
 else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{fillName();closeL();$('#pin').focus()}}
 else if(e.key==='Escape'||e.key==='Tab'){if(e.key==='Tab')fillName();closeL()}})}
-function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
+function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(t==='0'||/^admin$/i.test(t))return ADM?AD:'';
 const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
 const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
 function lbl(){const a=resolveNo()===AD,p=$('#pin');$('#pl').textContent=a?'Kata sandi admin':'PIN (4 karakter)';p.autocapitalize=a?'off':'characters';if(a)p.removeAttribute('maxlength');else p.maxLength=4}
