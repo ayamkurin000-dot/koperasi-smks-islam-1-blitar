@@ -127,7 +127,7 @@ box-shadow:0 3px 0 color-mix(in srgb,var(--ac) 50%,#000),0 5px 7px rgba(0,0,0,.2
 <div id="tb" class="hide"></div>
 <div class="w">
 <div id="lg" class="card login"><div class="hi">Cek Posisi Keuangan</div><div class="sub">Pilih nama Anda, lalu masukkan PIN dari pengurus.</div>
-<label for="no">No. Anggota dan Nama</label><div class="cb"><input id="no" role="combobox" aria-expanded="false" aria-controls="nl" placeholder="Ketuk untuk memilih, atau ketik nama / no." autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" class="hide" role="listbox"></ul></div>
+<label for="no">No. Anggota dan Nama</label><div class="cb"><input id="no" role="combobox" aria-expanded="false" aria-controls="nl" placeholder="Ketuk untuk memilih, atau ketik nama / no." autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" class="hide" role="listbox"></ul></div><div id="nh" class="note hide" style="margin:6px 2px 0;font-weight:700"></div>
 <label for="pin" id="pl">PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="characters"><label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" onchange="document.getElementById('pin').type=this.checked?'text':'password'"> Tampilkan PIN</label>
 <div class="err" id="er"></div><button class="btn" id="go">Masuk</button></div>
 <div id="ap" class="hide"></div></div>
@@ -156,19 +156,21 @@ const nlbl=k=>ROSTER&&ROSTER[k]?k+' – '+ROSTER[k]:k;
 let hi=-1;
 function closeL(){$('#nl').classList.add('hide');$('#no').setAttribute('aria-expanded','false');hi=-1}
 function showL(all){const t=$('#no').value.trim().toLowerCase(),ks=Object.keys(DB).sort((a,b)=>a-b),ex=ks.some(k=>nlbl(k).toLowerCase()===t);
-const f=all||!t||ex?ks:ks.filter(k=>nlbl(k).toLowerCase().includes(t));hi=-1;
+const f=all||!t||ex?ks:/^\d+$/.test(t)?ks.filter(k=>k.startsWith(t)):ks.filter(k=>nlbl(k).toLowerCase().includes(t));hi=-1;
 if(!f.length){closeL();return}
 $('#nl').innerHTML=f.map(k=>`<li role="option" data-k="${k}">${esc(nlbl(k))}</li>`).join('');$('#nl').classList.remove('hide');$('#nl').scrollTop=0;$('#no').setAttribute('aria-expanded','true')}
 function pick(k){$('#no').value=nlbl(k);closeL();lbl();$('#pin').focus()}
-function fillNo(){const n=$('#no'),l=$('#nl');
+function nameHint(){const t=$('#no').value.trim(),h=$('#nh'),k=/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t]?t:'';h.textContent=k?'→ '+ROSTER[k]:'';h.classList.toggle('hide',!k)}
+function fillName(){const n=$('#no'),t=n.value.trim();if(/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t])n.value=nlbl(t);nameHint();lbl()}
+function fillNo(){const n=$('#no'),l=$('#nl');n.addEventListener('input',nameHint);n.addEventListener('blur',fillName);
 n.addEventListener('focus',()=>showL(false));n.addEventListener('input',()=>showL(false));
 $('#nb').addEventListener('click',()=>{n.blur();if(l.classList.contains('hide')){showL(true);$('.cb').scrollIntoView({block:'start',behavior:'smooth'})}else closeL()});
 l.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(li.dataset.k)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cb'))closeL()});
 n.addEventListener('keydown',e=>{const li=[...l.children],open=!l.classList.contains('hide');
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)showL(true);const L2=[...l.children];if(!L2.length)return;hi=(hi+(e.key==='ArrowDown'?1:-1)+L2.length)%L2.length;L2.forEach((x,i)=>x.classList.toggle('on',i===hi));L2[hi].scrollIntoView({block:'nearest'})}
-else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{closeL();$('#pin').focus()}}
-else if(e.key==='Escape'||e.key==='Tab')closeL()})}
+else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{fillName();closeL();$('#pin').focus()}}
+else if(e.key==='Escape'||e.key==='Tab'){if(e.key==='Tab')fillName();closeL()}})}
 function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
 const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
 const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
