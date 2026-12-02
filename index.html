@@ -174,7 +174,7 @@ else if(e.key==='Escape'||e.key==='Tab'){if(e.key==='Tab')fillName();closeL()}})
 function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
 const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
 const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
-function lbl(){const a=resolveNo()===AD;$('#pl').textContent=a?'Kata sandi admin':'PIN';$('#pin').autocapitalize=a?'off':'characters'}
+function lbl(){const a=resolveNo()===AD,p=$('#pin');$('#pl').textContent=a?'Kata sandi admin':'PIN (4 karakter)';p.autocapitalize=a?'off':'characters';if(a)p.removeAttribute('maxlength');else p.maxLength=4}
 async function admKey(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw+':ADMIN'),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ADM.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
 await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ADM.i)},k,b64(ADM.c));return k}

@@ -13,3 +13,14 @@ Aktivasi (sekali, atau ulangi setiap data diperbarui):
 2. `pip install cryptography`
 3. `python3 tambah_admin.py pin.csv` (akan diminta kata sandi admin, minimal 10 karakter)
 4. Upload `index.html` hasilnya ke GitHub.
+
+## Ganti PIN anggota (4 karakter)
+
+PIN adalah kunci enkripsi data tiap anggota, jadi mengganti PIN berarti mengenkripsi ulang `data.js`.
+
+1. Buat `pin_baru.csv` (jangan di-upload ke GitHub): `no_anggota,PIN_BARU`, PIN tepat 4 karakter (huruf/angka).
+2. Lewat GitHub: simpan isinya di Secrets dengan nama `PIN_CSV_BARU` (kata sandi admin memakai secret `ADMIN_PASS` yang sudah ada), lalu jalankan workflow **Ganti PIN anggota**.
+   Atau di komputer: `pip install cryptography` lalu `python3 ganti_pin.py pin_baru.csv`.
+3. Setelah itu, perbarui secret `PIN_CSV` ke PIN baru supaya workflow "Tambah akun admin" tetap bisa dipakai.
+4. Upload `index.html` versi terbaru (kolom PIN dibatasi 4 karakter) SETELAH data.js selesai diganti.
+
