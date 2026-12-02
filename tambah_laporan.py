@@ -73,6 +73,8 @@ def build_lap(path):
                "wajib": num(nl, "P22"), "sukarela": num(nl, "P15"), "khusus": num(nl, "P20"),
                "jasa": num(nl, "N26"), "shu": num(rl, "C21"), "total": num(kp, "B31")},
     }
+    if "Arus Kas" in wb.sheetnames:
+        P["xl"]["arus"] = num(wb["Arus Kas"], "D41")  # saldo akhir kas menurut sheet Arus Kas
     return P
 
 

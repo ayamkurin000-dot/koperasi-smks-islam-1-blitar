@@ -27,7 +27,7 @@ PIN adalah kunci enkripsi data tiap anggota, jadi mengganti PIN berarti mengenkr
 
 ## Laporan Keuangan (Neraca dan Rugi-Laba), khusus admin
 
-Menu **Laporan Keuangan** muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
+Menu **Laporan Keuangan** (Rugi-Laba, Neraca, Arus Kas, dan pemeriksaan silang) muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
 Angka tingkat koperasi (dana-dana, biaya, pajak, pembanding tahun lalu) diambil dari Excel tahunan lewat skrip, lalu disimpan terenkripsi di `data.js`.
 
 Setiap kali data berubah:
