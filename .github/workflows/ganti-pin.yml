@@ -1,0 +1,36 @@
+name: Ganti PIN anggota
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ganti-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install cryptography
+
+      - name: Jalankan skrip
+        env:
+          PIN_CSV_BARU: ${{ secrets.PIN_CSV_BARU }}
+          ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
+        run: |
+          printf '%s\n' "$PIN_CSV_BARU" > /tmp/pin_baru.csv
+          python ganti_pin.py /tmp/pin_baru.csv --admin-pass "$ADMIN_PASS"
+          rm -f /tmp/pin_baru.csv data.js.bak
+
+      - name: Simpan data.js ke repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.js
+          git commit -m "Ganti PIN anggota" || echo "Tidak ada perubahan"
+          git push
