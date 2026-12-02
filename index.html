@@ -118,16 +118,19 @@ body.in #thb{top:6px;transform:none}
 #hul:active{transform:translateY(2px);box-shadow:0 1px 0 #6d1220,inset 0 2px 4px rgba(0,0,0,.3)}
 #tb{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,71px));z-index:14;background:var(--bg);box-shadow:0 5px 8px -5px rgba(0,0,0,.3)}
 #tb.hide{display:none}#tb:not(.hide)~.w{padding-top:2px}
-#tb .ab{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding:6px 6px 10px;justify-content:safe center;scrollbar-width:none}#tb .ab::-webkit-scrollbar{display:none}
-.fb{flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:3px;padding:6px 11px;border:0;border-radius:99px;font-size:10px;font-weight:600;line-height:1.15;white-space:nowrap;color:var(--acf,#fff);text-shadow:0 1px 1px rgba(0,0,0,.28);
+#tb .ab{display:flex;flex-wrap:nowrap;align-items:stretch;gap:clamp(3px,1vw,5px);overflow-x:auto;padding:6px clamp(4px,1.5vw,8px) 10px;max-width:760px;margin:0 auto;scrollbar-width:none}#tb .ab::-webkit-scrollbar{display:none}
+.fb{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:clamp(2px,.8vw,4px);padding:5px clamp(3px,1.3vw,9px);border:0;border-radius:14px;font-size:clamp(8.5px,2.5vw,11px);font-weight:600;line-height:1.1;text-align:left;white-space:nowrap;color:var(--acf,#fff);text-shadow:0 1px 1px rgba(0,0,0,.28);
 background:var(--ac);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 74%,#fff) 0%,var(--ac) 50%,color-mix(in srgb,var(--ac) 76%,#000) 100%);
 box-shadow:0 3px 0 color-mix(in srgb,var(--ac) 50%,#000),0 5px 7px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
-.fb:active,.fb.on{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--ac) 50%,#000),inset 0 2px 5px rgba(0,0,0,.3),0 0 0 2px #f3c43c}
+.fb .ic{font-size:1.15em;line-height:1}.fb .ls{display:none}
+@media(max-width:600px){.fb .lf{display:none}.fb .ls{display:inline}}
+.fb:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--ac) 50%,#000),inset 0 2px 5px rgba(0,0,0,.3)}
+.fb.on{transform:translateY(2px);color:color-mix(in srgb,var(--ac) 72%,#000);text-shadow:none;background:#fff;background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--ac) 16%,#fff) 55%,color-mix(in srgb,var(--ac) 34%,#fff) 100%);box-shadow:0 1px 0 color-mix(in srgb,var(--ac) 45%,#000),inset 0 2px 4px rgba(0,0,0,.12),0 0 0 2px #f3c43c}
 </style></head><body><header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button><div id="hu" class="hide"><span id="hun"></span><button id="huo" aria-label="Menu akun" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div><button id="hul" class="hide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
 <div id="tb" class="hide"></div>
 <div class="w">
 <div id="lg" class="card login"><div class="hi">Cek Posisi Keuangan</div><div class="sub">Pilih nama Anda, lalu masukkan PIN dari pengurus.</div>
-<label for="no">No. Anggota dan Nama</label><div class="cb"><input id="no" role="combobox" aria-expanded="false" aria-controls="nl" placeholder="Ketuk untuk memilih, atau ketik nama / no." autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" class="hide" role="listbox"></ul></div><div id="nh" class="note hide" style="margin:6px 2px 0;font-weight:700"></div>
+<label for="no">No. Anggota dan Nama</label><div class="cb"><input id="no" role="combobox" aria-expanded="false" aria-controls="nl" placeholder="Ketuk untuk memilih, atau ketik nama / no." autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" class="hide" role="listbox"></ul></div>
 <label for="pin" id="pl">PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="characters"><label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" onchange="document.getElementById('pin').type=this.checked?'text':'password'"> Tampilkan PIN</label>
 <div class="err" id="er"></div><button class="btn" id="go">Masuk</button></div>
 <div id="ap" class="hide"></div></div>
@@ -156,25 +159,23 @@ const nlbl=k=>ROSTER&&ROSTER[k]?k+' – '+ROSTER[k]:k;
 let hi=-1;
 function closeL(){$('#nl').classList.add('hide');$('#no').setAttribute('aria-expanded','false');hi=-1}
 function showL(all){const t=$('#no').value.trim().toLowerCase(),ks=Object.keys(DB).sort((a,b)=>a-b),ex=ks.some(k=>nlbl(k).toLowerCase()===t);
-const f=all||!t||ex?ks:/^\d+$/.test(t)?ks.filter(k=>k.startsWith(t)):ks.filter(k=>nlbl(k).toLowerCase().includes(t));hi=-1;
+const f=all||!t||ex?ks:ks.filter(k=>nlbl(k).toLowerCase().includes(t));hi=-1;
 if(!f.length){closeL();return}
 $('#nl').innerHTML=f.map(k=>`<li role="option" data-k="${k}">${esc(nlbl(k))}</li>`).join('');$('#nl').classList.remove('hide');$('#nl').scrollTop=0;$('#no').setAttribute('aria-expanded','true')}
 function pick(k){$('#no').value=nlbl(k);closeL();lbl();$('#pin').focus()}
-function nameHint(){const n=$('#no'),t=n.value.trim(),h=$('#nh');if(t==='0'&&ADM){n.value='admin';closeL();h.classList.add('hide');$('#pin').focus();return}const k=/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t]?t:'';h.textContent=k?'→ '+ROSTER[k]:'';h.classList.toggle('hide',!k)}
-function fillName(){const n=$('#no'),t=n.value.trim();if(/^\d+$/.test(t)&&DB[t]&&ROSTER&&ROSTER[t])n.value=nlbl(t);nameHint();lbl()}
-function fillNo(){const n=$('#no'),l=$('#nl');n.addEventListener('input',nameHint);n.addEventListener('blur',fillName);
+function fillNo(){const n=$('#no'),l=$('#nl');
 n.addEventListener('focus',()=>showL(false));n.addEventListener('input',()=>showL(false));
 $('#nb').addEventListener('click',()=>{n.blur();if(l.classList.contains('hide')){showL(true);$('.cb').scrollIntoView({block:'start',behavior:'smooth'})}else closeL()});
 l.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(li.dataset.k)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cb'))closeL()});
 n.addEventListener('keydown',e=>{const li=[...l.children],open=!l.classList.contains('hide');
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)showL(true);const L2=[...l.children];if(!L2.length)return;hi=(hi+(e.key==='ArrowDown'?1:-1)+L2.length)%L2.length;L2.forEach((x,i)=>x.classList.toggle('on',i===hi));L2[hi].scrollIntoView({block:'nearest'})}
-else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{fillName();closeL();$('#pin').focus()}}
-else if(e.key==='Escape'||e.key==='Tab'){if(e.key==='Tab')fillName();closeL()}})}
-function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(t==='0'||/^admin$/i.test(t))return ADM?AD:'';
+else if(e.key==='Enter'){e.preventDefault();if(open&&hi>=0)pick(li[hi].dataset.k);else{closeL();$('#pin').focus()}}
+else if(e.key==='Escape'||e.key==='Tab')closeL()})}
+function resolveNo(){const t=$('#no').value.trim().replace(/\s+/g,' ');if(!t)return'';if(/^admin$/i.test(t))return ADM?AD:'';
 const ks=Object.keys(DB);let k=ks.find(x=>nlbl(x).toLowerCase()===t.toLowerCase());if(k)return k;
 const m=t.match(/^(\d+)\s*(?:[–-].*)?$/);return m&&DB[m[1]]?m[1]:''}
-function lbl(){const a=resolveNo()===AD,p=$('#pin');$('#pl').textContent=a?'Kata sandi admin':'PIN (4 karakter)';p.autocapitalize=a?'off':'characters';if(a)p.removeAttribute('maxlength');else p.maxLength=4}
+function lbl(){const a=resolveNo()===AD;$('#pl').textContent=a?'Kata sandi admin':'PIN';$('#pin').autocapitalize=a?'off':'characters'}
 async function admKey(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw+':ADMIN'),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ADM.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
 await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ADM.i)},k,b64(ADM.c));return k}
@@ -188,9 +189,9 @@ const win=(t,sub,body,o={})=>`<section class="win"><div class="wh"><h2>${t}</h2>
 const stat=(a,n)=>`<span>${a} <b class="${n>0?'wr':''}">${n} anggota</b></span>`;
 function paint(h,r){const p=$('#ap'),m={};p.querySelectorAll('[data-wk]').forEach(x=>m[x.dataset.wk]=[x.scrollTop,x.scrollLeft]);p.innerHTML=h;
 p.querySelectorAll('[data-wk]').forEach(x=>{const v=m[x.dataset.wk];if(v&&!(r&&r.includes(x.dataset.wk))){x.scrollTop=v[0];x.scrollLeft=v[1]}})}
-function admBar(){const B=[['rekap','Home','Home'],['m','Anggota','Tampilan Per Anggota'],['cat','Sukarela','Simpanan Sukarela'],['gap','Angsuran<br>&amp; Jasa','Angsuran dan Jasa Bolong'],['wj','Wajib','Simpanan Wajib']];
-return`<div class="ab">${B.map(b=>`<button class="fb ${view===b[0]?'on':''}" data-a="${b[0]}" aria-pressed="${view===b[0]}" title="${b[2]}">${b[1]}</button>`).join('')}</div>`}
-function tog(v){const was=view;window.scrollTo(0,0);
+function admBar(){const B=[['rekap','📊','Rekap Keseluruhan','Rekap'],['m','👤','Tampilan Per Anggota','Anggota'],['cat','📝','Catatan Setoran','Setoran'],['gap','⚠️','Angsuran &amp; Jasa Bolong','Bolong'],['keu','💼','Ringkasan<br>Keuangan','Ringkasan<br>Keuangan','Ringkasan Keuangan']];
+return`<div class="ab">${B.map(b=>`<button class="fb ${view===b[0]?'on':''}" data-a="${b[0]}" aria-pressed="${view===b[0]}" title="${b[4]||b[2]}"><span class="ic">${b[1]}</span><span class="lf">${b[2]}</span><span class="ls">${b[3]}</span></button>`).join('')}</div>`}
+function tog(v){const was=view;
 if(v==='rekap'||v===view){if(was==='rekap')return;view='rekap';D=null;anim='up';draw();return}
 anim=was==='rekap'?'down':'swap';
 if(v==='m'){openM(lastNo||Object.keys(DB).sort((a,b)=>a-b)[0]);return}
@@ -208,16 +209,15 @@ let catF='all';
 function catHTML(){const L=ALL||[],last=L.length?L[0].R.length-1:11,bln=BL[last];
 const cs=cutSuk(L),S0=L.map(a=>({n:a.n,nm:a.nm,...analisaSuk(a,cs)})).filter(a=>a.ex.length);
 const S=S0.map(a=>({...a,ex:a.ex.filter(z=>catF==='up'?z[1]>a.r:catF==='dn'?z[1]<a.r:true)})).filter(a=>a.ex.length).sort((a,b)=>a.n-b.n);
-const nEx=S0.reduce((t,a)=>t+a.ex.length,0);
+const W=L.map(a=>({n:a.n,nm:a.nm,...analisaWj(a)})).filter(w=>w.d!==0||w.ada).sort((a,b)=>{const q=w=>w.d<0?0:w.d>0?1:2;return q(a)-q(b)||Math.abs(b.d)-Math.abs(a.d)||a.n-b.n});
+const nEx=S0.reduce((t,a)=>t+a.ex.length,0),tg=WAJIB_STD*(L.length?L[0].m.length:12);
 const sukBd=(a,z)=>{const v=z[1],d=v-a.r;return`<div><b>${bs(z[0])}</b> · ${rp(v)} ${v===0?'<span class="bd k">tidak setor</span>':d>0?`<span class="bd l">lebih ${rp(d)}</span>`:`<span class="bd k">kurang ${rp(-d)}</span>`}</div>`};
+const wjTxt=w=>[w.kos.length?`Tidak setor: ${w.kos.map(bs).join(', ')}`:'',w.krg.length?`Kurang: ${w.krg.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:'',w.lbh.length?`Lebih: ${w.lbh.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:''].filter(Boolean).map(t=>`<div>${t}</div>`).join('');
+const wjBd=w=>w.d<0?`<span class="bd k">Kurang ${rp(-w.d)}</span>`:w.d>0?`<span class="bd l">Lebih ${rp(w.d)}</span>`:`<span class="bd n">Total pas, bulan tak rata</span>`;
 const t1=S.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · rutin</th><th style="text-align:left">Bulan berbeda</th></tr>${S.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Rutin ${rp(a.r)}/bln</div></td><td class="ex">${a.ex.map(z=>sukBd(a,z)).join('')}</td></tr>`).join('')}</table><div class="note">Nominal rutin = setoran sukarela yang paling sering dalam setahun. Bulan yang nominalnya lain dicatat di sini.${cs<last?` Bulan ${bs(cs+1)}–${bs(last)} tidak dianalisis karena setoran sukarelanya belum terisi.`:''}</div>`:'<div class="ok">Tidak ada setoran sukarela yang berbeda dari kebiasaan.</div>';
+const t2=W.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · total</th><th style="text-align:left">Catatan</th></tr>${W.map(w=>`<tr><td class="n">${w.n}</td><td>${esc(w.nm)}<div class="note" style="margin:2px 0 0">Total ${rp(w.tot)}</div></td><td class="ex"><div>${wjBd(w)}</div>${wjTxt(w)}</td></tr>`).join('')}</table><div class="note">Patokan: ${rp(WAJIB_STD)} × ${L.length?L[0].m.length:12} bulan = ${rp(tg)} per tahun. Anggota yang total dan setiap bulannya sesuai tidak ditampilkan.</div>`:`<div class="ok">Semua anggota sesuai ${rp(tg)} per tahun.</div>`;
 const chips=`<div class="tg"><button class="chip ${catF==='all'?'on':''}" data-cf="all">Semua</button><button class="chip ${catF==='up'?'on':''}" data-cf="up">Lebih besar dari rutin</button><button class="chip ${catF==='dn'?'on':''}" data-cf="dn">Lebih kecil / tidak setor</button></div>`;
-return win('Simpanan sukarela tidak konsisten',`${S0.length} anggota · ${nEx} bulan tidak rutin · Januari–${bln} 2026`,t1,{k:'c1',h:'tall',head:chips})}
-function wjHTML(){const L=ALL||[],TG=WAJIB_STD*12;
-const W=L.map(a=>{const w=analisaWj(a);return{n:a.n,nm:a.nm,...w,k:TG-w.tot}}).filter(w=>w.k>0).sort((a,b)=>b.k-a.k||a.n-b.n);
-const txt=w=>[w.kos.length?`Tidak setor: ${w.kos.map(bs).join(', ')}`:'',w.krg.length?`Kurang: ${w.krg.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:''].filter(Boolean).map(t=>`<div>${t}</div>`).join('');
-const t=W.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · total</th><th style="text-align:left">Kekurangan</th></tr>${W.map(w=>`<tr><td class="n">${w.n}</td><td>${esc(w.nm)}<div class="note" style="margin:2px 0 0">Total ${rp(w.tot)}</div></td><td class="ex"><div><span class="bd k">Kurang ${rp(w.k)}</span></div>${txt(w)}</td></tr>`).join('')}</table><div class="note">Patokan: ${rp(WAJIB_STD)} × 12 bulan = ${rp(TG)} per tahun. Bulan yang belum terisi dihitung Rp0. Urut dari kekurangan terbesar.</div>`:`<div class="ok">Semua anggota sudah genap ${rp(TG)}.</div>`;
-return win('Simpanan wajib belum genap',`${W.length} anggota belum mencapai ${rp(TG)} · ${L.length} anggota dianalisis`,t,{k:'w1',h:'tall'})}
+return win('Simpanan sukarela tidak konsisten',`${S0.length} anggota · ${nEx} bulan tidak rutin · Januari–${bln} 2025`,t1,{k:'c1',h:'tall',head:chips})+win('Catatan simpanan wajib',`${W.length} anggota tidak sesuai ${rp(tg)} per tahun · ${L.length} anggota dianalisis`,t2,{k:'c2',h:'tall'})}
 const cutBy=(L,f)=>{const n=L.length;let c=-1;if(!n)return c;for(let i=0;i<L[0].m.length;i++)if(L.filter(a=>f(a.m[i])>0).length>=Math.max(3,Math.ceil(n*.05)))c=i;return c};
 const opn=(a,i)=>i?a.R[i-1].p:a.R[0].p+a.R[0].ang-a.R[0].pb;
 function analisaGap(a,ca,cj){const ang=[],jasa=[];a.m.forEach((x,i)=>{const o=opn(a,i);if(o<=0)return;if(i<=ca&&x[5]===0)ang.push([i,o]);if(i<=cj&&(x[7]+x[8])===0)jasa.push([i,o])});return{ang,jasa}}
@@ -234,7 +234,7 @@ const nt=[];if(ca<last)nt.push(`angsuran ${bs(ca+1)}–${bs(last)}`);if(cj<last)
 const tb=V.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · sisa hutang</th><th style="text-align:left">Bulan bolong</th></tr>${V.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Sisa ${rp(a.p)}</div></td><td class="ex">${cell(a)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada anggota yang bolong pada kategori ini.</div>';
 const nb=`<div class="note">Bolong = pada awal bulan anggota masih punya sisa pinjaman, tetapi angsuran (atau partisipasi jasa) bulan itu Rp0. Selama pinjaman belum lunas, jasa wajib dibayar. Nominal di tiap bulan = sisa hutang awal bulan tersebut.${nt.length?` Bulan belum terisi tidak dianalisis (${nt.join('; ')}).`:''}</div>`;
 const hd=`<div class="st">${stat('Angsuran terputus',GA.length)}${stat('Jasa pinjaman bolong',GJ.length)}</div><div class="note" style="margin:10px 0 4px">Pilih kategori</div><div class="tg" style="margin:0">${ch('all','Semua',G.length)}${ch('ang','Angsuran terputus',GA.length)}${ch('jasa','Jasa bolong',GJ.length)}${ch('both','Keduanya bolong',GB.length)}</div>`;
-return win('Angsuran &amp; Jasa Bolong',`Masih berhutang tapi tidak mengangsur / tidak bayar jasa · Januari–${bln} 2026 · ${L.length} anggota`,tb+nb,{k:'g1',h:'tall',head:hd})}
+return win('Angsuran &amp; Jasa Bolong',`Masih berhutang tapi tidak mengangsur / tidak bayar jasa · Januari–${bln} 2025 · ${L.length} anggota`,tb+nb,{k:'g1',h:'tall',head:hd})}
 const sm=(L,i,k)=>L.reduce((t,a)=>t+a.m[i][k],0);
 function keuData(L,u){const o={awal:{w:0,s:0,k:0,p:0},akhir:{pok:0,w:0,s:0,k:0,p:0},akt:{wj:0,sim:0,amb:0,kh:0,ang:0,pb:0,jp:0,js:0},bln:[]};
 L.forEach(a=>{const r0=a.R[0],rl=a.R[u];o.awal.w+=r0.w-r0.wj;o.awal.s+=r0.s-(r0.sim-r0.amb);o.awal.k+=r0.k-r0.kh;o.awal.p+=Math.max(opn(a,0),0);o.akhir.pok+=a.m[u][0];o.akhir.w+=rl.w;o.akhir.s+=rl.s;o.akhir.k+=rl.k;o.akhir.p+=Math.max(rl.p,0)});
@@ -253,7 +253,7 @@ lastTsv=tsv;
 const t1=`<table class="rk" style="min-width:0"><tr><th style="text-align:left">Akun</th><th>Saldo awal</th><th>Mutasi</th><th>Saldo akhir ${bln.slice(0,3)}</th></tr>${rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${cl(r[1])}</td><td>${cl(r[2])}</td><td><b>${rp(r[3])}</b></td></tr>`).join('')}<tr><td style="text-align:left"><b>Total simpanan</b></td><td></td><td></td><td><b>${rp(totS)}</b></td></tr></table><div class="note">Saldo awal = posisi akhir tahun lalu menurut data aplikasi. Simpanan Pokok hanya ditampilkan saldo akhirnya.</div>
 <div class="note ${Math.abs(dP)>1?'':'ok'}">Cek pinjaman: awal + pinjaman baru − angsuran = ${rp(cekP)}; saldo akhir ${rp(Z.p)}${Math.abs(dP)>1?` · <b>selisih ${rp(dP)}</b> (ada anggota dengan sisa pinjaman minus)`:' · cocok'}.</div>`;
 const t2=`<table class="rk" style="min-width:0"><tr><th style="text-align:left">Bulan</th><th>Wajib</th><th>Sukarela +</th><th>Sukarela −</th><th>Khusus</th><th>Angsuran</th><th>Pinj. baru</th><th>Jasa pinj.</th><th>Jasa sebrak</th></tr>${B.map(b=>`<tr><td style="text-align:left">${BL[b.i].slice(0,3)}</td><td>${rp(b.wj)}</td><td>${rp(b.sim)}</td><td>${rp(b.amb)}</td><td>${rp(b.kh)}</td><td>${rp(b.ang)}</td><td>${rp(b.pb)}</td><td>${rp(b.jp)}</td><td>${rp(b.js)}</td></tr>`).join('')}<tr><td style="text-align:left"><b>Total</b></td><td><b>${rp(T.wj)}</b></td><td><b>${rp(T.sim)}</b></td><td><b>${rp(T.amb)}</b></td><td><b>${rp(T.kh)}</b></td><td><b>${rp(T.ang)}</b></td><td><b>${rp(T.pb)}</b></td><td><b>${rp(T.jp)}</b></td><td><b>${rp(T.js)}</b></td></tr></table><div class="note">Jasa pinjaman (total ${rp(T.jp)}) adalah pendapatan jasa simpan pinjam yang sudah diterima.</div>`;
-return win('Rekap Keuangan',`Ringkasan Januari–${bln} · ${L.length} anggota terbaca`,'',{head:`<div class="chips">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===keuM?'on':''}" data-km="${i}">${m.slice(0,3)}</button>`).join('')}</div>`})
+return win('Sampai bulan',`Ringkasan Januari–${bln} · ${L.length} anggota terbaca`,'',{head:`<div class="chips">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===keuM?'on':''}" data-km="${i}">${m.slice(0,3)}</button>`).join('')}</div>`})
 +win('Posisi simpanan &amp; pinjaman',`Total simpanan ${rp(totS)} · saldo per akhir ${bln}`,t1,{k:'k1',h:'tall'})
 +win('Aktivitas per bulan','Setoran, angsuran, pinjaman baru &amp; jasa per bulan',t2,{k:'k2',h:'tall'})
 +win('Salin ke Excel','',  '',{head:`<div style="margin-top:10px"><button class="chip on" id="cp">Salin tabel untuk Excel</button></div><div class="note">Tempel (Ctrl+V) langsung ke Excel. Data tidak dikirim ke mana pun.</div>`})}
@@ -266,8 +266,8 @@ const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-
 const tm=M.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>';
 const tp=`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table><div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div>`;
 const sc=`<div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>`;
-return warn+win('Simpanan sukarela minus',M.length?`${M.length} anggota · saldo per akhir ${bln} 2026`:`Saldo per akhir ${bln} 2026`,tm,{k:'sm'})
-+win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2026`,tp,{k:'pj',h:'lim',head:sc})}
+return warn+win('Simpanan sukarela minus',M.length?`${M.length} anggota · saldo per akhir ${bln} 2025`:`Saldo per akhir ${bln} 2025`,tm,{k:'sm'})
++win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2025`,tp,{k:'pj',h:'lim',head:sc})}
 $('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
 if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dari daftar dan isi PIN.';return}
@@ -300,17 +300,17 @@ ${R.map(x=>`<tr class="${x.i===sel?'on':''}"><td class="c0">${BL[x.i]}</td><td c
 <div class="note">Saham dihitung dari total simpanan tiap bulan dibagi Rp15.000. Bila ada selisih, hubungi pengurus koperasi.</div>`,{k:'m4',h:'tall'}]]}
 function draw(){if(ADMK){drawAdm();return}
 const r=R[sel],sel_=BL[sel];
-$('#ap').innerHTML=`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div></div>
+$('#ap').innerHTML=`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2025</div></div></div>
 ${mchips()}
 ${mkpi(r)}`+mcards(false).map(c=>`<div class="card"><h2>${c[0]}</h2>${c[1]}</div>`).join('')}
 function memHTML(){const r=R[sel],sel_=BL[sel],ks=Object.keys(DB).sort((a,b)=>a-b);
 const opts=ks.map(k=>`<option value="${k}" ${k==lastNo?'selected':''}>${k}${ROSTER&&ROSTER[k]?' – '+esc(ROSTER[k]):''}</option>`).join('');
-return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
+return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2025</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
 +mcards(true).map(c=>win(c[0],'',c[1],c[2])).join('')}
 function drawAdm(){const a=anim,r=rst;anim='';rst=null;let pn='';
-if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='wj')pn=wjHTML();
+if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='keu')pn=keuHTML();
 const tb=$('#tb'),o=tb.querySelector('.ab'),x=o?o.scrollLeft:0;tb.classList.remove('hide');tb.innerHTML=admBar();tb.querySelector('.ab').scrollLeft=x;
-paint(pn?`<div class="pn${a==='down'||a==='swap'?' pop':''}">${pn}</div>`:`<div class="df${a==='down'?' mvd':a==='up'?' mvu':''}">${keuHTML()+defHTML()}</div>`,r)}
+paint((pn?`<div class="pn${a==='down'||a==='swap'?' pop':''}">${pn}</div>`:'')+`<div class="df${a==='down'?' mvd':a==='up'?' mvu':''}">${defHTML()}</div>`,r)}
 $('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-st],[data-i],#cp');if(!t)return;
 if(t.id==='cp'){copyKeu(t);return}
 const d=t.dataset;if(d.a!==undefined){tog(d.a);return}
