@@ -268,10 +268,11 @@ const jasa=T.jp+T.js,lain=r.lain||0,kotor=jasa+lain,bo=(r.atk||0)+(r.tak||0)+r.b
 const psp=Z.p,lk=x.dpend+x.dsos+Z.s+x.byd,eq=Z.pok+Z.w+Z.k+x.dhib+x.cad+shu;
 const kas=lk+eq-(psp+x.itoko+x.ptoko+x.brankas-x.akum);
 return{jasa,lain,kotor,bo,tp,shu,psp,lk,eq,kas,Z,x,r}}
+let lapM=-1;
 function lapHTML(){const L=ALL||[],last=L.length?L[0].R.length-1:11;
 if(!LAPD)return win('Laporan Keuangan',LAPD===false?'Data laporan tidak bisa dibuka':'Data laporan belum dibuat',`<div class="note">${LAPD===false?'Blok LAP di data.js tidak cocok dengan kata sandi admin saat ini (mis. setelah tambah_admin.py dijalankan). Jalankan ulang <b>tambah_laporan.py</b>.':'Jalankan <b>tambah_laporan.py</b> dengan file Excel tahunan, lalu upload data.js (lihat README).'}</div>`);
-if(keuM<0||keuM>last){const c=cutBy(L,x=>x[5]);keuM=c<0?last:c}
-const P=LAPD,c=lapCalc(L,keuM,P),bln=BL[keuM],q=P.lalu,n=q.nr,r0=q.rl,x=c.x,Z=c.Z;
+if(lapM<0||lapM>last){const c=cutBy(L,x=>x[1]+x[2]+x[3]+x[4]+x[5]+x[6]+x[7]+x[8]);lapM=c<0?last:c}
+const P=LAPD,c=lapCalc(L,lapM,P),bln=BL[lapM],q=P.lalu,n=q.nr,r0=q.rl,x=c.x,Z=c.Z;
 const h1=`s.d. ${bln.slice(0,3)} ${P.tahun}`,h0=String(P.tahun-1);
 const R=(a,b,d,o)=>`<tr class="${o||''}"><td>${a}</td><td>${rp(b)}</td><td>${d===null?'':rp(d)}</td></tr>`,S=a=>`<tr class="s"><td colspan="3">${a}</td></tr>`;
 const hd=`<tr><th>Uraian</th><th>${h1}</th><th>${h0}</th></tr>`;
@@ -283,8 +284,8 @@ const nr=`<table class="lp">${hd.replace(h1,'Per '+h1.slice(5)).replace(h0,'Per 
 const xl=P.xl,ck=[['Kas',c.kas,xl.kas],['Piutang simpan pinjam',c.psp,xl.psp],['Simpanan pokok',Z.pok,xl.pokok],['Simpanan wajib',Z.w,xl.wajib],['Simpanan sukarela',Z.s,xl.sukarela],['Simpanan khusus',Z.k,xl.khusus],['Jasa simpan pinjam',c.jasa,xl.jasa],['SHU',c.shu,xl.shu]];
 const bad=ck.filter(v=>Math.abs(v[1]-v[2])>1).length;
 const pk=`<table class="lp"><tr><th>Akun</th><th>Aplikasi</th><th>Excel</th><th>Selisih</th></tr>${ck.map(v=>{const d=v[1]-v[2];return`<tr><td>${v[0]}</td><td>${rp(v[1])}</td><td>${rp(v[2])}</td><td class="${Math.abs(d)>1?'neg':'z'}">${Math.abs(d)>1?rp(d):'cocok'}</td></tr>`}).join('')}</table><div class="note ${bad?'':'ok'}">${bad?`<b>${bad} akun berbeda</b> dari Excel. Penyebab umum: data bulan belum lengkap sampai Desember, atau data aplikasi dan Excel belum sama.`:'Semua angka yang dihitung aplikasi cocok dengan Excel.'}</div>`;
-const warn=keuM<last?`<div class="note"><b>Peringatan:</b> laporan dihitung sampai ${bln}. Biaya, pajak, dan dana-dana memakai angka tahunan dari Excel, jadi laporan baru akurat setelah data Desember terisi.</div>`:'';
-return win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===keuM?'on':''}" data-km="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="noprint" style="margin-top:10px"><button class="chip on" id="pr">Cetak / simpan PDF</button></div>${warn}`})
+const warn=lapM<last?`<div class="note"><b>Peringatan:</b> laporan dihitung sampai ${bln}. Biaya, pajak, dan dana-dana memakai angka tahunan dari Excel, jadi laporan baru akurat setelah data Desember terisi.</div>`:'';
+return win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===lapM?'on':''}" data-lm="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="noprint" style="margin-top:10px"><button class="chip on" id="pr">Cetak / simpan PDF</button></div>${warn}`})
 +win('Rugi-Laba',`KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR · ${h1}`,rl)
 +win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,nr)
 +win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk)}
@@ -342,10 +343,10 @@ function drawAdm(){const a=anim,r=rst;anim='';rst=null;let pn='';
 if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='wj')pn=wjHTML();else if(view==='keu')pn=keuHTML();else if(view==='lap')pn=lapHTML();
 const tb=$('#tb'),o=tb.querySelector('.ab'),x=o?o.scrollLeft:0;tb.classList.remove('hide');tb.innerHTML=admBar();tb.querySelector('.ab').scrollLeft=x;
 paint(pn?`<div class="pn${a==='down'||a==='swap'?' pop':''}">${pn}</div>`:`<div class="df${a==='down'?' mvd':a==='up'?' mvu':''}">${defHTML()}</div>`,r)}
-$('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-st],[data-i],#cp,#pr');if(!t)return;
+$('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-lm],[data-st],[data-i],#cp,#pr');if(!t)return;
 if(t.id==='cp'){copyKeu(t);return}if(t.id==='pr'){window.print();return}
 const d=t.dataset;if(d.a!==undefined){tog(d.a);return}
-if(d.cf){catF=d.cf;rst=['c1']}else if(d.gf){gapF=d.gf;rst=['g1']}else if(d.km){keuM=+d.km}else if(d.st){srt=d.st;rst=['pj']}else if(d.i!==undefined){sel=+d.i}
+if(d.cf){catF=d.cf;rst=['c1']}else if(d.gf){gapF=d.gf;rst=['g1']}else if(d.km){keuM=+d.km}else if(d.lm){lapM=+d.lm}else if(d.st){srt=d.st;rst=['pj']}else if(d.i!==undefined){sel=+d.i}
 draw()});
 $('#tb').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)tog(t.dataset.a)});
 $('#ap').addEventListener('change',e=>{if(e.target.id==='as')openM(e.target.value)});
