@@ -27,7 +27,7 @@ PIN adalah kunci enkripsi data tiap anggota, jadi mengganti PIN berarti mengenkr
 
 ## Laporan Keuangan (Neraca dan Rugi-Laba), khusus admin
 
-Menu **Laporan Keuangan** (Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, Pembagian SHU, dan pemeriksaan silang) muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
+Menu **Laporan Keuangan** (Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, Pembagian SHU, Rencana Laba Rugi RAPB, dan pemeriksaan silang) muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
 Angka tingkat koperasi (dana-dana, biaya, pajak, pembanding tahun lalu) diambil dari Excel tahunan lewat skrip, lalu disimpan terenkripsi di `data.js`.
 
 Setiap kali data berubah:
@@ -65,3 +65,7 @@ Selisih (saldo riil dikurangi Kas laporan) selain nol adalah tanda ada transaksi
 ### Format angka akuntansi
 
 Semua angka rupiah di dalam tabel (laporan, rekap, tabel anggota) tampil seperti format Accounting Rp Indonesia di Excel: "Rp" rata kiri, angka rata kanan dengan titik ribuan, negatif dalam kurung, dan nol sebagai tanda strip. Angka yang berdiri sendiri (kartu ringkasan, catatan, tombol) tetap memakai format biasa seperti `Rp1.234.567`.
+
+### Rencana Laba Rugi (RK dan RAPB)
+
+Menu Laporan Keuangan memuat **Rencana Laba Rugi**: realisasi tahun berjalan (dihitung dari data anggota) dibanding rencana tahun depan dan rencana tahun berjalan (dibaca dari sheet Rencana R-L di Excel), lengkap dengan kolom capaian. Ada juga **Lampiran RAPB**: rincian rencana pengeluaran per kelompok (dari sheet Ren. Peng) dan perbandingannya dengan pengeluaran riil (dari sheet Riil Peng). Keduanya ikut tercetak di paket RAT (9 halaman). Jalankan `jalankan_laporan.bat` lagi kalau sheet itu berubah.
