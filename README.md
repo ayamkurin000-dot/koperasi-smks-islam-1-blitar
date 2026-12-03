@@ -52,6 +52,13 @@ Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi me
 
 Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mencetak 6 halaman: sampul, Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, dan Pembagian SHU (dengan kolom tanda tangan Ketua dan Bendahara). Tabel pemeriksaan silang dan catatan internal tidak ikut tercetak. Hasil cetak selalu teks hitam di latar putih, juga saat aplikasi berada di mode gelap. Pilih bulan di tombol Jan sampai Des sebelum mencetak. Persentase SHU dan nama penandatangan dibaca dari Excel (sheet Pemb. SHU dan SPJ SHU), jadi jalankan `jalankan_laporan.bat` lagi kalau berubah.
 
+### Menu Home (tampilan admin)
+
+Halaman **Home** punya tiga tombol pilihan: **Jumlah Simpanan**, **Sukarela Minus**, dan **Rincian Peminjam**. Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
+
+- **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Bisa diurutkan menurut nomor anggota atau simpanan terbesar. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
+- **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.
+
 ### Menu pilihan laporan (tampilan admin)
 
 Tombol **Laporan Keuangan** di bilah admin membuka halaman dengan menu dropdown **Pilih laporan**. Sebelum ada yang dipilih, tidak ada laporan yang tampil. Pilih salah satu, maka hanya laporan itu yang ditampilkan; tombol di atasnya (bertuliskan nama laporan) dipakai untuk membuka menu lagi.
