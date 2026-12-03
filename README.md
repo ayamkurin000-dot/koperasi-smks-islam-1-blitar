@@ -54,10 +54,12 @@ Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mence
 
 ### Menu Home (tampilan admin)
 
-Halaman **Home** punya enam tombol pilihan: **Jumlah Simpanan**, **Sukarela Minus**, **Rincian Peminjam**, **Simpanan Sukarela**, **Angsuran & Jasa**, dan **Simpanan Wajib** (tiga tombol terakhir dulu ada di bilah atas, sekarang dipindah ke Home dan isinya tidak berubah). Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
+Halaman **Home** punya delapan tombol pilihan, diurutkan per kelompok: **Jumlah Simpanan**, **Simpanan Wajib**; kelompok sukarela: **Sukarela Minus**, **Sukarela Lebih Kecil / Tidak Setor**, **Sukarela Lebih Besar dari Rutin**; kelompok pinjaman: **Rincian Peminjam**, **Angsuran Bolong**, **Jasa Bolong**. Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
 
 - **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Bisa diurutkan menurut nomor anggota atau simpanan terbesar. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
 - **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.
+- **Sukarela Lebih Kecil / Tidak Setor** dan **Sukarela Lebih Besar dari Rutin**: dulu satu kartu "Simpanan Sukarela" dengan tombol filter, sekarang dua kartu sendiri. Nominal rutin = setoran sukarela yang paling sering dalam setahun; bulan yang setorannya kurang/nol dicatat di kartu pertama, yang lebih besar di kartu kedua.
+- **Angsuran Bolong** dan **Jasa Bolong**: dulu satu kartu "Angsuran & Jasa" dengan tombol Semua / Angsuran terputus / Jasa bolong / Keduanya bolong, sekarang dua kartu sendiri. Bolong = awal bulan masih punya sisa pinjaman tetapi angsuran (atau jasa) bulan itu Rp0.
 
 ### Menu pilihan laporan (tampilan admin)
 
