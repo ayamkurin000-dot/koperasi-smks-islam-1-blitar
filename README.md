@@ -52,9 +52,15 @@ Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi me
 
 Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mencetak 6 halaman: sampul, Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, dan Pembagian SHU (dengan kolom tanda tangan Ketua dan Bendahara). Tabel pemeriksaan silang dan catatan internal tidak ikut tercetak. Hasil cetak selalu teks hitam di latar putih, juga saat aplikasi berada di mode gelap. Pilih bulan di tombol Jan sampai Des sebelum mencetak. Persentase SHU dan nama penandatangan dibaca dari Excel (sheet Pemb. SHU dan SPJ SHU), jadi jalankan `jalankan_laporan.bat` lagi kalau berubah.
 
+### Bilah admin dan menu dropdown
+
+Bilah tombol admin satu baris, lebar tombol sama, urutan kiri ke kanan: **Anggota**, **Home**, **Rekap Keuangan**, **Laporan Keuangan**, **Riwayat Update**.
+
+Tombol **Home** dan **Laporan Keuangan** membuka menu dropdown tepat di bawah bilah (bukan kartu berjajar di halaman). Pilih satu item, menu menutup dan hanya isi yang dipilih yang tampil. Menu juga menutup kalau menekan di luar menu, menekan tombolnya lagi, atau menekan Esc.
+
 ### Menu Home (tampilan admin)
 
-Halaman **Home** punya delapan tombol pilihan, diurutkan per kelompok: **Jumlah Simpanan**, **Simpanan Wajib**; kelompok sukarela: **Sukarela Minus**, **Sukarela Lebih Kecil / Tidak Setor**, **Sukarela Lebih Besar dari Rutin**; kelompok pinjaman: **Rincian Peminjam**, **Angsuran Bolong**, **Jasa Bolong**. Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
+Dropdown **Home** berisi delapan pilihan, dikelompokkan: **Simpanan** (Jumlah Simpanan, Simpanan Wajib), **Sukarela** (Sukarela Minus, Sukarela Lebih Kecil / Tidak Setor, Sukarela Lebih Besar dari Rutin), dan **Pinjaman** (Rincian Peminjam, Angsuran Bolong, Jasa Bolong). Sebelum ada yang dipilih, tidak ada tabel yang tampil.
 
 - **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Bisa diurutkan menurut nomor anggota atau simpanan terbesar. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
 - **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.
@@ -63,7 +69,7 @@ Halaman **Home** punya delapan tombol pilihan, diurutkan per kelompok: **Jumlah 
 
 ### Menu pilihan laporan (tampilan admin)
 
-Tombol **Laporan Keuangan** di bilah admin membuka halaman dengan menu dropdown **Pilih laporan**. Sebelum ada yang dipilih, tidak ada laporan yang tampil. Pilih salah satu, maka hanya laporan itu yang ditampilkan; tombol di atasnya (bertuliskan nama laporan) dipakai untuk membuka menu lagi.
+Tombol **Laporan Keuangan** di bilah admin membuka dropdown daftar laporan. Sebelum ada yang dipilih, tidak ada laporan yang tampil. Pilih salah satu, maka hanya laporan itu yang ditampilkan; tekan tombol Laporan Keuangan lagi untuk memilih laporan lain.
 
 Isi menu: **Neraca Lajur**, **Komparatif**, **Rugi-Laba (Hasil Usaha)**, **Neraca**, **Arus Kas**, **Perubahan Ekuitas**, **Pembagian SHU**, **Rencana Laba Rugi (RK dan RAPB)**, **Lampiran RAPB**, **Rekonsiliasi Kas**, dan **Pemeriksaan silang dengan Excel**.
 
