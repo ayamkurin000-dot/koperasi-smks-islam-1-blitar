@@ -61,3 +61,7 @@ Kas di Neraca dihitung sebagai angka penyeimbang, jadi belum tentu sama dengan u
 3. Simpan, jalankan `jalankan_laporan.bat` lagi, lalu upload `data.js`. File `rekonsiliasi_kas.txt` tidak diupload.
 
 Selisih (saldo riil dikurangi Kas laporan) selain nol adalah tanda ada transaksi yang belum tercatat atau tercatat tidak sesuai. Bagian ini tidak ikut tercetak di paket RAT. Perubahan saldo riil tercatat di Riwayat Update.
+
+### Format angka akuntansi
+
+Semua angka rupiah di dalam tabel (laporan, rekap, tabel anggota) tampil seperti format Accounting Rp Indonesia di Excel: "Rp" rata kiri, angka rata kanan dengan titik ribuan, negatif dalam kurung, dan nol sebagai tanda strip. Angka yang berdiri sendiri (kartu ringkasan, catatan, tombol) tetap memakai format biasa seperti `Rp1.234.567`.
