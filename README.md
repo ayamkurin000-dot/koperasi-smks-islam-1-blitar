@@ -51,3 +51,13 @@ Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi me
 ### Cetak paket laporan (RAT)
 
 Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mencetak 6 halaman: sampul, Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, dan Pembagian SHU (dengan kolom tanda tangan Ketua dan Bendahara). Tabel pemeriksaan silang dan catatan internal tidak ikut tercetak. Hasil cetak selalu teks hitam di latar putih, juga saat aplikasi berada di mode gelap. Pilih bulan di tombol Jan sampai Des sebelum mencetak. Persentase SHU dan nama penandatangan dibaca dari Excel (sheet Pemb. SHU dan SPJ SHU), jadi jalankan `jalankan_laporan.bat` lagi kalau berubah.
+
+### Rekonsiliasi Kas
+
+Kas di Neraca dihitung sebagai angka penyeimbang, jadi belum tentu sama dengan uang yang sebenarnya ada. Menu **Laporan Keuangan** punya bagian **Rekonsiliasi Kas** yang membandingkan Kas laporan dengan saldo kas dan bank yang sebenarnya.
+
+1. Saat `jalankan_laporan.bat` dijalankan, file `rekonsiliasi_kas.txt` dibuat otomatis di folder yang sama (kalau belum ada). Buka dengan Notepad dan ikuti petunjuk di dalamnya.
+2. Isi tanggal, saldo kas tunai, dan saldo tiap rekening bank. Opsional: selisih yang sudah diketahui, seperti setoran dalam perjalanan (+) atau cek beredar (-).
+3. Simpan, jalankan `jalankan_laporan.bat` lagi, lalu upload `data.js`. File `rekonsiliasi_kas.txt` tidak diupload.
+
+Selisih (saldo riil dikurangi Kas laporan) selain nol adalah tanda ada transaksi yang belum tercatat atau tercatat tidak sesuai. Bagian ini tidak ikut tercetak di paket RAT. Perubahan saldo riil tercatat di Riwayat Update.
