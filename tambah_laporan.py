@@ -16,8 +16,15 @@ PENTING:
   - Jalankan SETELAH tambah_admin.py (tambah_admin.py membuat kunci admin baru dan menghapus blok LAP lama).
   - Simpan dulu file Excel di Excel agar semua rumus sudah terhitung (skrip membaca nilai hasil hitung).
   - Jangan upload file Excel ke GitHub. Yang diupload hanya data.js hasilnya (terenkripsi).
+
+RIWAYAT UPDATE:
+  Setiap skrip ini dijalankan, dicatat satu entri riwayat (waktu, file Excel, dan APA yang berubah
+  dibanding update sebelumnya: anggota baru/hilang, data anggota yang berubah, total per bulan,
+  angka-angka dari Excel). Riwayat disimpan terenkripsi (kata sandi admin) di data.js dan tampil di
+  menu "Riwayat Update" pada mode admin. Update pertama hanya mencatat keadaan awal.
 """
-import argparse, base64, getpass, hashlib, json, os, re, shutil, sys
+import argparse, base64, getpass, hashlib, json, os, re, shutil, sys, zipfile
+from datetime import datetime, timedelta, timezone
 from openpyxl import load_workbook
 
 ITER = 200000
@@ -77,6 +84,158 @@ def build_lap(path):
         P["xl"]["arus"] = num(wb["Arus Kas"], "D41")  # saldo akhir kas menurut sheet Arus Kas
     return P
 
+BL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+      "September", "Oktober", "November", "Desember"]
+WIB = timezone(timedelta(hours=7))
+FLABEL = ["Simpanan wajib (setoran)", "Simpanan sukarela (setoran)", "Simpanan sukarela (penarikan)",
+          "Simpanan khusus", "Angsuran pinjaman", "Pinjaman baru", "Jasa pinjaman", "Jasa sebrak"]
+LABEL = {
+    "xl.kas": "Kas (Excel)", "xl.psp": "Piutang simpan pinjam (Excel)", "xl.pokok": "Simpanan pokok (Excel)",
+    "xl.wajib": "Simpanan wajib (Excel)", "xl.sukarela": "Simpanan sukarela (Excel)",
+    "xl.khusus": "Simpanan khusus (Excel)", "xl.jasa": "Jasa simpan pinjam (Excel)", "xl.shu": "SHU (Excel)",
+    "xl.total": "Total aset (Excel)", "xl.arus": "Saldo akhir Arus Kas (Excel)",
+    "akhir_x.ptoko": "Piutang toko", "akhir_x.itoko": "Investasi toko", "akhir_x.brankas": "Brankas",
+    "akhir_x.akum": "Akumulasi penyusutan brankas", "akhir_x.dpend": "Dana pendidikan",
+    "akhir_x.dsos": "Dana sosial", "akhir_x.dhib": "Dana hibah", "akhir_x.cad": "Cadangan",
+    "akhir_x.byd": "Beban yang masih harus dibayar",
+    "rl.lain": "Pendapatan lain-lain", "rl.atk": "ATK", "rl.tak": "Beban piutang tak tertagih",
+    "rl.beban": "Pengeluaran tahun berjalan", "rl.pajak": "Pajak",
+}
+
+
+def rp(x):
+    x = int(round(float(x)))
+    return ("-" if x < 0 else "") + "Rp" + f"{abs(x):,}".replace(",", ".")
+
+
+def delta(old, new):
+    d = new - old
+    sign = "+" if d >= 0 else "\u2212"
+    return f"({sign}{rp(abs(d))})"
+
+
+def flat(P):
+    o = {"tahun": P["tahun"]}
+    for g in ("akhir_x", "rl", "xl"):
+        for k, v in P.get(g, {}).items():
+            o[f"{g}.{k}"] = v
+    for g in ("rl", "nr"):
+        for k, v in P.get("lalu", {}).get(g, {}).items():
+            o[f"lalu.{g}.{k}"] = v
+    return o
+
+
+def label_of(path):
+    if path in LABEL:
+        return LABEL[path]
+    if path.startswith("lalu."):
+        return "Pembanding tahun lalu \u00b7 " + path.split(".", 1)[1]
+    return path
+
+
+def digest(x):
+    s = json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.md5(s.encode()).hexdigest()[:6]
+
+
+def snapshot(members, P):
+    ag = [[0.0] * 8 for _ in range(12)]
+    mem = {}
+    for no, d in members.items():
+        m = d.get("m") or []
+        dig = digest(d.get("b"))
+        for i in range(12):
+            row = m[i] if i < len(m) else None
+            dig += digest(row)
+            if row:
+                for j in range(8):
+                    if len(row) > j + 1 and isinstance(row[j + 1], (int, float)):
+                        ag[i][j] += row[j + 1]
+        mem[no] = [d.get("nm", ""), dig]
+    ag = [[round(v, 2) for v in r] for r in ag]
+    return {"n": len(members), "ag": ag, "mem": mem, "k": flat(P)}
+
+
+def last_month(snap):
+    last = -1
+    for i, r in enumerate(snap["ag"]):
+        if any(abs(v) > 0.001 for v in r):
+            last = i
+    return last
+
+
+def nm_list(items, maxn=10):
+    shown = [f"no {no} \u2013 {nm}" if nm else f"no {no}" for no, nm in items[:maxn]]
+    more = len(items) - maxn
+    return ", ".join(shown) + (f", dan {more} lainnya" if more > 0 else "")
+
+
+def make_diff(prev, cur):
+    L = []
+    if prev["n"] != cur["n"]:
+        L.append(["ubah", f"Jumlah anggota terbaca: {prev['n']} \u2192 {cur['n']}"])
+    pm, cm = prev["mem"], cur["mem"]
+    baru = sorted([(n, cm[n][0]) for n in cm if n not in pm], key=lambda x: int(x[0]) if x[0].isdigit() else 0)
+    hilang = sorted([(n, pm[n][0]) for n in pm if n not in cm], key=lambda x: int(x[0]) if x[0].isdigit() else 0)
+    if baru:
+        L.append(["baru", f"Anggota baru ({len(baru)}): " + nm_list(baru)])
+    if hilang:
+        L.append(["hapus", f"Anggota tidak lagi terbaca ({len(hilang)}): " + nm_list(hilang)])
+    ubah, bulan = [], set()
+    for n in cm:
+        if n in pm and pm[n][1] != cm[n][1]:
+            a, b = pm[n][1], cm[n][1]
+            ms = [i for i in range(12) if a[6 + 6 * i:12 + 6 * i] != b[6 + 6 * i:12 + 6 * i]]
+            bulan.update(ms)
+            ubah.append((n, cm[n][0], ms, a[:6] != b[:6]))
+    if ubah:
+        ubah.sort(key=lambda x: int(x[0]) if x[0].isdigit() else 0)
+        bl = ", ".join(BL[i] for i in sorted(bulan)) or "saldo awal"
+        L.append(["ubah", f"Data {len(ubah)} anggota berubah (bulan: {bl}): " + nm_list([(n, nm) for n, nm, _, _ in ubah])])
+        if any(x[3] for x in ubah):
+            L.append(["ubah", f"Saldo awal berubah pada {sum(1 for x in ubah if x[3])} anggota"])
+    lines, extra = [], 0
+    for i in range(12):
+        for j in range(8):
+            o, n = prev["ag"][i][j], cur["ag"][i][j]
+            if abs(o - n) > 0.5:
+                if len(lines) < 24:
+                    lines.append(["ubah", f"{BL[i]} \u2013 total {FLABEL[j].lower()}: {rp(o)} \u2192 {rp(n)} {delta(o, n)}"])
+                else:
+                    extra += 1
+    L += lines
+    if extra:
+        L.append(["info", f"Dan {extra} perubahan total bulanan lainnya"])
+    lp, lc = last_month(prev), last_month(cur)
+    if lp != lc:
+        f = lambda i: BL[i] if i >= 0 else "-"
+        L.append(["ubah", f"Bulan data terakhir yang terisi: {f(lp)} \u2192 {f(lc)}"])
+    pk, ck = prev["k"], cur["k"]
+    for k in list(ck) + [k for k in pk if k not in ck]:
+        o, n = pk.get(k), ck.get(k)
+        if o is None:
+            L.append(["baru", f"{label_of(k)}: {rp(n)}"] if k != "tahun" else ["ubah", f"Tahun laporan: {n}"])
+        elif n is None:
+            L.append(["hapus", f"{label_of(k)} tidak ada lagi"])
+        elif k == "tahun":
+            if o != n:
+                L.append(["ubah", f"Tahun laporan: {o} \u2192 {n}"])
+        elif abs(o - n) > 0.5:
+            L.append(["ubah", f"{label_of(k)}: {rp(o)} \u2192 {rp(n)} {delta(o, n)}"])
+    if not L:
+        L.append(["info", "Tidak ada perubahan data dibanding update sebelumnya."])
+    return L
+
+
+def excel_saved(path):
+    try:
+        x = zipfile.ZipFile(path).read("docProps/core.xml").decode("utf-8", "ignore")
+        m = re.search(r"<dcterms:modified[^>]*>([^<]+)</dcterms:modified>", x)
+        d = datetime.fromisoformat(m.group(1).replace("Z", "+00:00"))
+        return d.astimezone(WIB).strftime("%Y-%m-%dT%H:%M:%S+07:00")
+    except Exception:
+        return ""
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -106,17 +265,54 @@ def main():
     except Exception:
         sys.exit("Kata sandi admin salah (tidak cocok dengan ADM di data.js).")
 
-    iv = os.urandom(12)
-    ct = AESGCM(key).encrypt(iv, json.dumps(P, ensure_ascii=False, separators=(",", ":")).encode(), None)
-    line = "const LAP=" + json.dumps({"i": b64e(iv), "c": b64e(ct)}, separators=(",", ":")) + ";"
-    txt = re.sub(r"^const LAP=.*;\n?", "", txt, flags=re.M).rstrip("\n") + "\n" + line + "\n"
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    enc = lambda o: (lambda iv: {"i": b64e(iv), "c": b64e(AESGCM(key).encrypt(iv, dump(o).encode(), None))})(os.urandom(12))
+
+    # --- riwayat: baca keadaan data anggota (salinan admin) dan bandingkan dengan update sebelumnya
+    members, tanpa = {}, 0
+    md = re.search(r"^const DB=(\{.*\});$", txt, re.M)
+    if md:
+        for no, r in json.loads(md.group(1)).items():
+            if "ai" in r and "ac" in r:
+                try:
+                    members[no] = json.loads(AESGCM(key).decrypt(b64d(r["ai"]), b64d(r["ac"]), None).decode())
+                except Exception:
+                    tanpa += 1
+            else:
+                tanpa += 1
+    cur = snapshot(members, P)
+    rw = {"v": 1, "e": [], "snap": None}
+    mr = re.search(r"^const RWY=(\{.*\});$", txt, re.M)
+    if mr:
+        try:
+            b = json.loads(mr.group(1))
+            rw = json.loads(AESGCM(key).decrypt(b64d(b["i"]), b64d(b["c"]), None).decode())
+        except Exception:
+            print("PERINGATAN: riwayat lama tidak bisa dibuka (kata sandi admin berbeda). Riwayat dimulai baru.")
+    prev = rw.get("snap")
+    if prev:
+        d = make_diff(prev, cur)
+    else:
+        d = [["info", "Pencatatan awal: riwayat dimulai dari sini. Update berikutnya dibandingkan dengan keadaan ini."],
+             ["info", f"{cur['n']} anggota terbaca, bulan data terakhir yang terisi: {BL[last_month(cur)] if last_month(cur) >= 0 else '-'}"]]
+    if tanpa:
+        d.append(["info", f"{tanpa} anggota tidak punya salinan admin yang bisa dibuka (jalankan tambah_admin.py bila perlu)"])
+    now = datetime.now(WIB).strftime("%Y-%m-%dT%H:%M:%S+07:00")
+    entry = {"t": now, "f": os.path.basename(a.xlsm), "xm": excel_saved(a.xlsm), "n": cur["n"], "bl": last_month(cur), "d": d}
+    rw = {"v": 1, "e": (rw.get("e") or [])[-29:] + [entry], "snap": cur}
+
+    lap = "const LAP=" + dump(enc(P)) + ";"
+    rwy = "const RWY=" + dump(enc(rw)) + ";"
+    txt = re.sub(r"^const (LAP|RWY)=.*;\n?", "", txt, flags=re.M).rstrip("\n") + "\n" + lap + "\n" + rwy + "\n"
     shutil.copyfile(a.data, a.data + ".bak")
     open(a.data, "w", encoding="utf-8").write(txt)
     x = P["xl"]
     print(f"Selesai. Laporan tahun {P['tahun']} disimpan (terenkripsi) di {a.data}.")
     print(f"Angka Excel sebagai pembanding: SHU {x['shu']:,.0f} | Kas {x['kas']:,.0f} | Total aset {x['total']:,.0f}")
+    print(f"Riwayat update dicatat ({len(rw['e'])} entri). Ringkasan perubahan kali ini:")
+    for jenis, s in d:
+        print("  -", s)
     print("Cadangan lama:", a.data + ".bak")
-
 
 if __name__ == "__main__":
     main()

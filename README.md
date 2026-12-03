@@ -38,3 +38,12 @@ Setiap kali data berubah:
 
 Di aplikasi, bagian "Pemeriksaan silang dengan Excel" membandingkan hitungan aplikasi dengan angka Excel. Kalau ada selisih, cek kelengkapan data bulan atau kesamaan data aplikasi dengan Excel.
 Kas adalah angka penyeimbang (sama seperti Neraca Lajur di Excel), bukan saldo kas yang dibaca dari bank.
+
+### Riwayat Update
+
+Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi mencatat satu entri riwayat: waktu (WIB), nama dan waktu simpan file Excel, jumlah anggota, serta **apa yang berubah** dibanding update sebelumnya (anggota baru atau tidak terbaca, anggota yang datanya berubah beserta bulannya, total per bulan, dan angka-angka dari Excel). Riwayat tampil di menu **Riwayat Update** (mode admin), terenkripsi dengan kata sandi admin, dan menyimpan 30 update terakhir.
+
+- Update pertama hanya mencatat keadaan awal; perbandingan mulai dari update kedua.
+- Urutan kerja setelah data bulan baru dibuat: `tambah_admin.py` dulu (agar salinan admin diperbarui), lalu `jalankan_laporan.bat`.
+- `tambah_admin.py` memindahkan riwayat ke kunci admin baru selama kata sandi admin sama. Kalau kata sandi berbeda, riwayat lama tidak bisa dipindahkan dan dimulai baru.
+- Riwayat menunjukkan anggota dan bulan mana yang berubah serta selisih total, bukan nilai lama dan baru per anggota.

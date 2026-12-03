@@ -60,6 +60,9 @@ def main():
     mr = re.search(r"^const ROSTER=(\{.*\});$", html, re.M)
     if mr:
         old_roster = json.loads(mr.group(1))
+    # riwayat update (RWY) dienkripsi dengan kunci admin; simpan dulu agar bisa dipindahkan ke kunci baru
+    old_adm = re.search(r"^const ADM=(\{.*\});$", html, re.M)
+    old_rwy = re.search(r"^const RWY=(\{.*\});$", html, re.M)
 
     pins = {}
     with open(a.pins, encoding="utf-8-sig", newline="") as f:
@@ -100,10 +103,22 @@ def main():
             r.pop("ac", None)
 
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    rwy_line = ""
+    if old_rwy and old_adm:
+        try:
+            oa, orw = json.loads(old_adm.group(1)), json.loads(old_rwy.group(1))
+            okey = key(pw + ":ADMIN", b64d(oa["s"]))
+            AESGCM(okey).decrypt(b64d(oa["i"]), b64d(oa["c"]), None)  # kata sandi sama dengan yang lama?
+            plain_rw = AESGCM(okey).decrypt(b64d(orw["i"]), b64d(orw["c"]), None)
+            ri, rc = enc(ak, plain_rw)
+            rwy_line = "const RWY=" + dump({"i": ri, "c": rc}) + ";\n"
+            print("Riwayat update lama dipindahkan ke kunci admin baru.")
+        except Exception:
+            print("PERINGATAN: riwayat update lama TIDAK ikut dipindahkan (kata sandi admin berbeda dari yang lama atau riwayat rusak).")
     # tulis ulang DB; ADM dan ROSTER dibuang lalu ditulis baru (aman bila belum ada)
-    html = re.sub(r"^const (ADM|ROSTER|LAP)=.*;\n?", "", html, flags=re.M)
+    html = re.sub(r"^const (ADM|ROSTER|LAP|RWY)=.*;\n?", "", html, flags=re.M)
     html = re.sub(r"^const DB=.*;$", lambda _: "const DB=" + dump(db) + ";", html, flags=re.M)
-    html = html.rstrip("\n") + "\nconst ADM=" + dump(adm) + ";\nconst ROSTER=" + dump(roster) + ";\n"
+    html = html.rstrip("\n") + "\nconst ADM=" + dump(adm) + ";\nconst ROSTER=" + dump(roster) + ";\n" + rwy_line
 
     shutil.copyfile(a.html, a.html + ".bak")
     open(a.html, "w", encoding="utf-8").write(html)

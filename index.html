@@ -186,14 +186,14 @@ await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ADM.i)},k,b64(ADM.c));return 
 async function openM(no){try{const r=DB[no];if(!r||!r.ac)throw 0;D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(r.ai)},ADMK,b64(r.ac))));R=calc(D);sel=11;view='m';lastNo=no;draw()}catch(e){alert('Data anggota ini belum bisa dibuka oleh admin.');view='rekap';anim='';draw()}}
 async function loadAll(){const ks=Object.keys(DB).sort((a,b)=>a-b);nOpen=0;
 const rs=await Promise.all(ks.map(async k=>{const r=DB[k];if(!r||!r.ac)return null;try{const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(r.ai)},ADMK,b64(r.ac))));return{d,r:calc(d)}}catch(e){return null}}));
-ALL=rs.map((x,i)=>x?{n:+ks[i],nm:x.d.nm,R:x.r,m:x.d.m}:null).filter(Boolean);nOpen=ALL.length;LAPD=null;if(typeof LAP!=='undefined'&&LAP){try{LAPD=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(LAP.i)},ADMK,b64(LAP.c))))}catch(e){LAPD=false}}view='rekap'}
+ALL=rs.map((x,i)=>x?{n:+ks[i],nm:x.d.nm,R:x.r,m:x.d.m}:null).filter(Boolean);nOpen=ALL.length;LAPD=null;if(typeof LAP!=='undefined'&&LAP){try{LAPD=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(LAP.i)},ADMK,b64(LAP.c))))}catch(e){LAPD=false}}RWYD=null;if(typeof RWY!=='undefined'&&RWY){try{RWYD=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(RWY.i)},ADMK,b64(RWY.c))))}catch(e){RWYD=false}}view='rekap'}
 let lastNo=null;
 let anim='',rst=null,lastTsv='';
 const win=(t,sub,body,o={})=>`<section class="win"><div class="wh"><h2>${t}</h2>${sub?`<div class="sub">${sub}</div>`:''}${o.head||''}</div>${body?`<div class="wsc ov${o.h?' '+o.h:''}"${o.k?` data-wk="${o.k}"`:''}>${body}</div>`:''}</section>`;
 const stat=(a,n)=>`<span>${a} <b class="${n>0?'wr':''}">${n} anggota</b></span>`;
 function paint(h,r){const p=$('#ap'),m={};p.querySelectorAll('[data-wk]').forEach(x=>m[x.dataset.wk]=[x.scrollTop,x.scrollLeft]);p.innerHTML=h;
 p.querySelectorAll('[data-wk]').forEach(x=>{const v=m[x.dataset.wk];if(v&&!(r&&r.includes(x.dataset.wk))){x.scrollTop=v[0];x.scrollLeft=v[1]}})}
-function admBar(){const B=[['rekap','Home','Home'],['m','Anggota','Tampilan Per Anggota'],['cat','Sukarela','Simpanan Sukarela'],['gap','Angsuran<br>&amp; Jasa','Angsuran dan Jasa Bolong'],['wj','Wajib','Simpanan Wajib'],['keu','Rekap<br>Keuangan','Rekap Keuangan'],['lap','Laporan<br>Keuangan','Neraca dan Rugi-Laba']];
+function admBar(){const B=[['rekap','Home','Home'],['m','Anggota','Tampilan Per Anggota'],['cat','Sukarela','Simpanan Sukarela'],['gap','Angsuran<br>&amp; Jasa','Angsuran dan Jasa Bolong'],['wj','Wajib','Simpanan Wajib'],['keu','Rekap<br>Keuangan','Rekap Keuangan'],['lap','Laporan<br>Keuangan','Neraca dan Rugi-Laba'],['rw','Riwayat<br>Update','Riwayat update data']];
 return`<div class="ab">${B.map(b=>`<button class="fb ${view===b[0]?'on':''}" data-a="${b[0]}" aria-pressed="${view===b[0]}" title="${b[2]}">${b[1]}</button>`).join('')}</div>`}
 function tog(v){const was=view;window.scrollTo(0,0);
 if(v==='rekap'||v===view){if(was==='rekap')return;view='rekap';D=null;anim='up';draw();return}
@@ -297,6 +297,13 @@ return win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,
 +win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,nr)
 +win('Arus Kas',`Per akhir ${bln} ${P.tahun}`,ar)
 +win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk)}
+let RWYD=null;
+function logHTML(){
+if(!RWYD)return win('Riwayat Update',RWYD===false?'Riwayat tidak bisa dibuka':'Belum ada riwayat',`<div class="note">${RWYD===false?'Blok riwayat tidak cocok dengan kata sandi admin saat ini. Jalankan ulang <b>tambah_laporan.py</b>; riwayat baru dimulai dari situ.':'Riwayat dibuat otomatis oleh <b>tambah_laporan.py</b> setiap kali dijalankan. Jalankan sekali untuk memulai.'}</div>`);
+const E=(RWYD.e||[]).slice().reverse(),mn=['Jan','Peb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fm=t=>t?`${+t.slice(8,10)} ${mn[+t.slice(5,7)-1]} ${t.slice(0,4)}, ${t.slice(11,16).replace(':','.')} WIB`:'-';
+const tg={baru:'Baru',ubah:'Ubah',hapus:'Hapus',info:'Info'};
+return win('Riwayat Update',`${E.length} update tercatat, terbaru di atas`,E.map((e,i)=>`<div class="rw" style="padding:12px 0;border-top:1px solid var(--line)"><b>${fm(e.t)}</b>${i===0?' (terbaru)':''}<div style="color:var(--muted);font-size:.86em;margin:2px 0 6px">Excel: ${esc(e.f||'-')}${e.xm?' · disimpan '+fm(e.xm):''} · ${e.n} anggota</div><ul style="margin:0;padding-left:18px">${(e.d||[]).map(x=>`<li style="margin:3px 0"><b>${tg[x[0]]||''}</b> ${esc(x[1])}</li>`).join('')}</ul></div>`).join(''))}
 function defHTML(){const tot=Object.keys(DB).length,L=ALL||[],last=L.length?L[0].R.length-1:11,bln=BL[last];
 const A=L.map(a=>({n:a.n,nm:a.nm,p:Math.max(a.R[last].p,0),pb:a.R[last].pb2,an:a.R[last].an,s:a.R[last].s}));
 const sP=A.reduce((t,a)=>t+a.p,0),nP=A.filter(a=>a.p>0).length,sB=A.reduce((t,a)=>t+a.pb,0);
@@ -348,7 +355,7 @@ const opts=ks.map(k=>`<option value="${k}" ${k==lastNo?'selected':''}>${k}${ROST
 return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
 +mcards(true).map(c=>win(c[0],'',c[1],c[2])).join('')}
 function drawAdm(){const a=anim,r=rst;anim='';rst=null;let pn='';
-if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='wj')pn=wjHTML();else if(view==='keu')pn=keuHTML();else if(view==='lap')pn=lapHTML();
+if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='wj')pn=wjHTML();else if(view==='keu')pn=keuHTML();else if(view==='lap')pn=lapHTML();else if(view==='rw')pn=logHTML();
 const tb=$('#tb'),o=tb.querySelector('.ab'),x=o?o.scrollLeft:0;tb.classList.remove('hide');tb.innerHTML=admBar();tb.querySelector('.ab').scrollLeft=x;
 paint(pn?`<div class="pn${a==='down'||a==='swap'?' pop':''}">${pn}</div>`:`<div class="df${a==='down'?' mvd':a==='up'?' mvu':''}">${defHTML()}</div>`,r)}
 $('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-lm],[data-st],[data-i],#cp,#pr');if(!t)return;
