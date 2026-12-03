@@ -100,7 +100,7 @@ tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
 .rk td.ex{text-align:left;white-space:normal}.rk td.ex>div{padding:2px 0;line-height:1.5}.rk td.ex>div+div{border-top:1px dashed var(--line)}
 .rs{width:100%;margin-top:18px;padding:11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
-.wh{padding:14px 16px 10px}.wh h2{margin:0}.wh .sub{margin-top:2px}.wh .tg{margin:10px 0 0}.wh .chips{margin-top:8px}.wh select{margin-top:10px}
+.wh{padding:14px 16px 10px}.wh h2{margin:0}.wh .sub{margin-top:2px}.wh .sub b{color:var(--text);font-weight:700}.wh .tg{margin:10px 0 0}.wh .chips{margin-top:8px}.wh select{margin-top:10px}
 .wsc{padding:0 14px 14px;overflow:auto}.wsc.lim{max-height:min(44vh,340px)}.wsc.tall{max-height:min(56vh,440px)}.wsc.hs{max-height:min(22vh,180px)}.wsc.hp{max-height:min(30vh,260px)}
 .wsc .ok{padding:2px 2px 0}.wsc>.note:last-child{margin-bottom:0}
 .st{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px;color:var(--muted)}.st b{color:var(--text);font-variant-numeric:tabular-nums}.st b.wr{color:var(--wr)}
@@ -235,7 +235,7 @@ const S=S0.map(a=>({...a,ex:a.ex.filter(z=>catF==='up'?z[1]>a.r:catF==='dn'?z[1]
 const nEx=S.reduce((t,a)=>t+a.ex.length,0),up=catF==='up';
 const sukBd=(a,z)=>{const v=z[1],d=v-a.r;return`<div><b>${bs(z[0])}</b> · ${rp(v)} ${v===0?'<span class="bd k">tidak setor</span>':d>0?`<span class="bd l">lebih ${rp(d)}</span>`:`<span class="bd k">kurang ${rp(-d)}</span>`}</div>`};
 const t1=S.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · rutin</th><th style="text-align:left">Bulan berbeda</th></tr>${S.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Rutin ${rp(a.r)}/bln</div></td><td class="ex">${a.ex.map(z=>sukBd(a,z)).join('')}</td></tr>`).join('')}</table><div class="note">Nominal rutin = setoran sukarela yang paling sering dalam setahun. ${up?'Hanya bulan yang setorannya <b>lebih besar</b> dari rutin yang dicatat di sini.':'Hanya bulan yang setorannya <b>lebih kecil atau tidak setor</b> yang dicatat di sini.'}${cs<last?` Bulan ${bs(cs+1)}–${bs(last)} tidak dianalisis karena setoran sukarelanya belum terisi.`:''}</div>`:`<div class="ok">${up?'Tidak ada setoran sukarela yang lebih besar dari rutin.':'Tidak ada setoran sukarela yang lebih kecil atau tidak setor.'}</div>`;
-return win(up?'Sukarela lebih besar dari rutin':'Sukarela lebih kecil / tidak setor',`${S.length} anggota · ${nEx} bulan ${up?'lebih besar dari rutin':'kurang / tidak setor'} · Januari–${bln} 2026`,t1,{k:up?'c2':'c1',h:'tall'})}
+return win(up?'Sukarela lebih besar dari rutin':'Sukarela lebih kecil / tidak setor',`<b>${S.length} anggota</b> · ${nEx} bulan ${up?'lebih besar dari rutin':'kurang / tidak setor'} · Januari–${bln} 2026`,t1,{k:up?'c2':'c1',h:'tall'})}
 function wjHTML(){const L=ALL||[],TG=WAJIB_STD*12;
 const W=L.map(a=>{const w=analisaWj(a);return{n:a.n,nm:a.nm,...w,k:TG-w.tot}}).filter(w=>w.k>0).sort((a,b)=>b.k-a.k||a.n-b.n);
 const txt=w=>[w.kos.length?`Tidak setor: ${w.kos.map(bs).join(', ')}`:'',w.krg.length?`Kurang: ${w.krg.map(z=>bs(z[0])+' ('+rp(z[1])+')').join(', ')}`:''].filter(Boolean).map(t=>`<div>${t}</div>`).join('');
@@ -256,7 +256,7 @@ const nt=[];if(ca<last)nt.push(`angsuran ${bs(ca+1)}–${bs(last)}`);if(cj<last)
 const tb=V.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama · sisa hutang</th><th style="text-align:left">Bulan bolong</th></tr>${V.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}<div class="note" style="margin:2px 0 0">Sisa ${rp(a.p)}</div></td><td class="ex">${cell(a)}</td></tr>`).join('')}</table>`:`<div class="ok">${isA?'Tidak ada anggota yang angsurannya bolong.':'Tidak ada anggota yang jasanya bolong.'}</div>`;
 const nt2=isA?nt.filter(x=>x.startsWith('angsuran')):nt.filter(x=>x.startsWith('jasa'));
 const nb=`<div class="note">Bolong = pada awal bulan anggota masih punya sisa pinjaman, tetapi ${isA?'angsuran':'partisipasi jasa'} bulan itu Rp0.${isA?'':' Selama pinjaman belum lunas, jasa wajib dibayar.'} Nominal di tiap bulan = sisa hutang awal bulan tersebut.${nt2.length?` Bulan belum terisi tidak dianalisis (${nt2.join('; ')}).`:''}</div>`;
-return win(isA?'Angsuran Bolong':'Jasa Bolong',`${V.length} anggota · masih berhutang tapi ${isA?'tidak mengangsur':'tidak bayar jasa'} · Januari–${bln} 2026`,tb+nb,{k:isA?'g1':'g2',h:'tall'})}
+return win(isA?'Angsuran Bolong':'Jasa Bolong',`<b>${V.length} anggota</b> · masih berhutang tapi ${isA?'tidak mengangsur':'tidak bayar jasa'} · Januari–${bln} 2026`,tb+nb,{k:isA?'g1':'g2',h:'tall'})}
 const sm=(L,i,k)=>L.reduce((t,a)=>t+a.m[i][k],0);
 function keuData(L,u){const o={awal:{w:0,s:0,k:0,p:0},akhir:{pok:0,w:0,s:0,k:0,p:0},akt:{wj:0,sim:0,amb:0,kh:0,ang:0,pb:0,jp:0,js:0},bln:[]};
 L.forEach(a=>{const r0=a.R[0],rl=a.R[u];o.awal.w+=r0.w-r0.wj;o.awal.s+=r0.s-(r0.sim-r0.amb);o.awal.k+=r0.k-r0.kh;o.awal.p+=Math.max(opn(a,0),0);o.akhir.pok+=a.m[u][0];o.akhir.w+=rl.w;o.akhir.s+=rl.s;o.akhir.k+=rl.k;o.akhir.p+=Math.max(rl.p,0)});
@@ -371,13 +371,13 @@ const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-
 const tm=M.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>';
 const tp=`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table><div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div>`;
 const sc=`<div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>`;
-const smW=win('Sukarela minus',M.length?`${M.length} anggota · saldo simpanan sukarela per akhir ${bln} 2026`:`Saldo per akhir ${bln} 2026`,tm,{k:'sm'});
-const pjW=win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2026`,tp,{k:'pj',h:'lim',head:sc});
+const smW=win('Sukarela minus',M.length?`<b>${M.length} anggota</b> · saldo simpanan sukarela per akhir ${bln} 2026`:`Saldo per akhir ${bln} 2026`,tm,{k:'sm'});
+const pjW=win('Rincian peminjam',`<b>${nP} peminjam</b> dari ${A.length} anggota · total sisa pinjaman <b>${rp(sP)}</b> · posisi akhir ${bln} 2026`,tp,{k:'pj',h:'lim',head:sc});
 const tj=A.reduce((t,a)=>t+a.tot,0),sm_=k=>A.reduce((t,a)=>t+a[k],0),JS=A.slice().sort(jsS==='nom'?(a,b)=>b.tot-a.tot||a.n-b.n:(a,b)=>a.n-b.n);
 const cl=v=>`<td class="${v<0?'neg':v===0?'z':''}">${v?rp(v):'-'}</td>`,dt=(c,t)=>`<th><i class="dt" style="background:var(--${c})"></i>${t}</th>`;
 const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','Pokok')}${dt('c2','Wajib')}${dt('c3','Sukarela')}${dt('c4','Khusus')}<th class="tj">Jumlah simpanan</th></tr>${JS.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td>${cl(a.pok)}${cl(a.w)}${cl(a.s)}${cl(a.k)}<td class="tj ${a.tot<0?'neg':''}">${rp(a.tot)}</td></tr>`).join('')}<tr class="tt"><td></td><td>JUMLAH (${A.length} anggota)</td>${cl(sm_('pok'))}${cl(sm_('w'))}${cl(sm_('s'))}${cl(sm_('k'))}<td class="tj">${rp(tj)}</td></tr></table><div class="note">Simpanan sukarela yang minus tampil merah dan mengurangi jumlah simpanan. Urut ${jsS==='nom'?'dari simpanan terbesar':'nomor anggota'}.</div>`;
 const jsc=`<div class="tg"><button class="chip ${jsS==='nom'?'on':''}" data-js="nom">Simpanan terbesar</button><button class="chip ${jsS==='no'?'on':''}" data-js="no">Nomor anggota</button></div>`;
-const jsW=win('Jumlah simpanan anggota',`${A.length} anggota · total simpanan <b>${rp(tj)}</b> · posisi akhir ${bln} 2026`,jst,{k:'js',h:'tall',head:jsc});
+const jsW=win('Jumlah simpanan anggota',`<b>${A.length} anggota</b> · total simpanan <b>${rp(tj)}</b> · posisi akhir ${bln} 2026`,jst,{k:'js',h:'tall',head:jsc});
 const HW={js:jsW,sm:smW,rp:pjW},HX={dn:()=>catHTML('dn'),up:()=>catHTML('up'),ang:()=>gapHTML('ang'),jasa:()=>gapHTML('jasa'),wj:wjHTML};
 const smD=smW.replace('wsc ov"','wsc ov hs"'),pjD=pjW.replace('wsc ov lim"','wsc ov hp"');
 return warn+(homeV?(HX[homeV]?HX[homeV]():HW[homeV]||''):smD+pjD)}
