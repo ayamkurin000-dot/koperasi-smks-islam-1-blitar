@@ -60,7 +60,7 @@ Tombol **Home** dan **Laporan Keuangan** membuka menu dropdown tepat di bawah bi
 
 ### Menu Home (tampilan admin)
 
-Dropdown **Home** berisi delapan pilihan, dikelompokkan: **Simpanan** (Jumlah Simpanan, Simpanan Wajib), **Sukarela** (Sukarela Minus, Sukarela Lebih Kecil / Tidak Setor, Sukarela Lebih Besar dari Rutin), dan **Pinjaman** (Rincian Peminjam, Angsuran Bolong, Jasa Bolong). Sebelum ada yang dipilih, tidak ada tabel yang tampil.
+Dropdown **Home** berisi Tampilan awal dan delapan pilihan, dikelompokkan: **Simpanan** (Jumlah Simpanan, Simpanan Wajib), **Sukarela** (Sukarela Minus, Sukarela Lebih Kecil / Tidak Setor, Sukarela Lebih Besar dari Rutin), dan **Pinjaman** (Rincian Peminjam, Angsuran Bolong, Jasa Bolong). Tanpa pilihan, Home otomatis menampilkan dua jendela bertumpuk: **Sukarela Minus** di atas dan **Rincian Peminjam** di bawahnya (urut pinjaman terbesar). Keduanya dibuat setinggi layar HP dan bisa di-scroll di dalam jendelanya, jadi tampil sekaligus. Item **Tampilan awal** di dropdown Home mengembalikan ke tampilan ini.
 
 - **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Urutan bawaan dari simpanan terbesar; bisa diganti ke nomor anggota. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
 - **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.

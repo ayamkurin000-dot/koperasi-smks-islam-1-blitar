@@ -101,7 +101,7 @@ tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
 .rs{width:100%;margin-top:18px;padding:11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
 .wh{padding:14px 16px 10px}.wh h2{margin:0}.wh .sub{margin-top:2px}.wh .tg{margin:10px 0 0}.wh .chips{margin-top:8px}.wh select{margin-top:10px}
-.wsc{padding:0 14px 14px;overflow:auto}.wsc.lim{max-height:min(44vh,340px)}.wsc.tall{max-height:min(56vh,440px)}
+.wsc{padding:0 14px 14px;overflow:auto}.wsc.lim{max-height:min(44vh,340px)}.wsc.tall{max-height:min(56vh,440px)}.wsc.hs{max-height:min(22vh,180px)}.wsc.hp{max-height:min(30vh,260px)}
 .wsc .ok{padding:2px 2px 0}.wsc>.note:last-child{margin-bottom:0}
 .st{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px;color:var(--muted)}.st b{color:var(--text);font-variant-numeric:tabular-nums}.st b.wr{color:var(--wr)}
 .mh{text-align:center;padding-top:2px}.mh .hi{margin:2px 0}
@@ -209,7 +209,7 @@ const stat=(a,n)=>`<span>${a} <b class="${n>0?'wr':''}">${n} anggota</b></span>`
 function paint(h,r){const p=$('#ap'),m={};p.querySelectorAll('[data-wk]').forEach(x=>m[x.dataset.wk]=[x.scrollTop,x.scrollLeft]);p.innerHTML=h;
 p.querySelectorAll('[data-wk]').forEach(x=>{const v=m[x.dataset.wk];if(v&&!(r&&r.includes(x.dataset.wk))){x.scrollTop=v[0];x.scrollLeft=v[1]}})}
 let ddOpen='';
-const HGRP=[['Simpanan',[['js','Jumlah Simpanan'],['wj','Simpanan Wajib']]],['Sukarela',[['sm','Sukarela Minus'],['dn','Sukarela Lebih Kecil / Tidak Setor'],['up','Sukarela Lebih Besar dari Rutin']]],['Pinjaman',[['rp','Rincian Peminjam'],['ang','Angsuran Bolong'],['jasa','Jasa Bolong']]]];
+const HGRP=[['Tampilan',[['','Tampilan awal (Sukarela Minus &amp; Rincian Peminjam)']]],['Simpanan',[['js','Jumlah Simpanan'],['wj','Simpanan Wajib']]],['Sukarela',[['sm','Sukarela Minus'],['dn','Sukarela Lebih Kecil / Tidak Setor'],['up','Sukarela Lebih Besar dari Rutin']]],['Pinjaman',[['rp','Rincian Peminjam'],['ang','Angsuran Bolong'],['jasa','Jasa Bolong']]]];
 const LMN=[['Laporan utama',[['nl','Neraca Lajur'],['kp','Komparatif'],['rl','Rugi-Laba (Hasil Usaha)'],['nr','Neraca'],['ak','Arus Kas'],['ek','Perubahan Ekuitas'],['shu','Pembagian SHU']]],['Rencana',[['rk','Rencana Laba Rugi (RK dan RAPB)'],['rp','Lampiran RAPB']]],['Pemeriksaan',[['rc','Rekonsiliasi Kas'],['pc','Pemeriksaan silang dengan Excel']]]];
 function ddHTML(){const G=ddOpen==='rekap'?HGRP:ddOpen==='lap'?LMN:null;if(!G)return'';const cur=ddOpen==='rekap'?homeV:lapV;
 return`<div class="lmenu dd" role="menu">${G.map(g=>`<div class="lg1">${g[0]}</div>${g[1].map(v=>`<button class="mi ${v[0]===cur?'on':''}" data-dd="${ddOpen}|${v[0]}" role="menuitem">${v[1]}</button>`).join('')}`).join('')}</div>`}
@@ -379,8 +379,8 @@ const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','P
 const jsc=`<div class="tg"><button class="chip ${jsS==='nom'?'on':''}" data-js="nom">Simpanan terbesar</button><button class="chip ${jsS==='no'?'on':''}" data-js="no">Nomor anggota</button></div>`;
 const jsW=win('Jumlah simpanan anggota',`${A.length} anggota · total simpanan <b>${rp(tj)}</b> · posisi akhir ${bln} 2026`,jst,{k:'js',h:'tall',head:jsc});
 const HW={js:jsW,sm:smW,rp:pjW},HX={dn:()=>catHTML('dn'),up:()=>catHTML('up'),ang:()=>gapHTML('ang'),jasa:()=>gapHTML('jasa'),wj:wjHTML};
-const hb=homeV?'':win('Home',`${A.length} anggota terbaca · posisi akhir ${bln} 2026`,'',{head:'<div class="note">Tekan tombol <b>Home</b> di atas, lalu pilih menu yang ingin dibuka.</div>'});
-return warn+hb+(homeV&&HX[homeV]?HX[homeV]():homeV&&HW[homeV]?HW[homeV]:'')}
+const smD=smW.replace('wsc ov"','wsc ov hs"'),pjD=pjW.replace('wsc ov lim"','wsc ov hp"');
+return warn+(homeV?(HX[homeV]?HX[homeV]():HW[homeV]||''):smD+pjD)}
 $('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
 if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dari daftar dan isi PIN.';return}
