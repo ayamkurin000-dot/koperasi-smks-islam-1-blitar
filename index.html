@@ -128,6 +128,11 @@ box-shadow:0 3px 0 color-mix(in srgb,var(--ac) 50%,#000),0 5px 7px rgba(0,0,0,.2
 .lp{min-width:0;width:100%}.lp td,.lp th{padding:6px 8px;text-align:right}.lp td:first-child,.lp th:first-child{text-align:left;white-space:normal}
 .lp .s td{font-weight:700;background:var(--bg);text-align:left}.lp .t td{font-weight:700;border-top:1px solid var(--line)}.lp .g td{font-weight:800;border-top:2px solid var(--line)}
 @media print{#hd,#tb,.noprint{display:none!important}body{background:#fff!important}.wsc{overflow:visible!important;max-height:none!important}}
+.lp.s2 td:nth-child(2),.lp.s2 th:nth-child(2){text-align:left}
+.cover{display:none}.ttd{display:none;justify-content:space-around;margin-top:40px;text-align:center}
+@media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff!important;--card:#fff!important;--text:#000!important;--muted:#444!important;--line:#999!important;--ac:#1f7a4d!important;--acs:#fff!important;--wr:#900!important;--wrs:#fff!important;color-scheme:light!important}
+body,.win,.wh,.wsc{color:#000!important;background:#fff!important;box-shadow:none!important}.win{break-after:page;page-break-after:always;border:0!important;margin:0!important}
+.cover{display:block!important;text-align:center;padding:110px 20px}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}.ttd{display:flex!important}.lp td,.lp th{font-size:12px;padding:3px 8px!important}@page{size:A4;margin:12mm}}
 </style></head><body><header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button><div id="hu" class="hide"><span id="hun"></span><button id="huo" aria-label="Menu akun" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div><button id="hul" class="hide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
 <div id="tb" class="hide"></div>
 <div class="w">
@@ -292,11 +297,25 @@ const sm0=a=>a.reduce((t,v)=>t+v[1],0),A1=(a,b,o)=>`<tr class="${o||''}"><td>${a
 const aop=sm0(pn)-sm0(pg),apd=sm0(pd),atot=aop+apd,aakh=n.kas+atot,ax=P.xl.arus;
 const am=ax===undefined?'':(Math.abs(ax-aakh)>1?`<div class="note"><b>Arus Kas di sheet Excel berbeda ${rp(ax-aakh)}</b> (Excel: ${rp(ax)}). Hitungan di sini cocok dengan Kas pada Neraca. Periksa rumus pada sheet Arus Kas di Excel.</div>`:`<div class="note ok">Saldo akhir kas cocok dengan sheet Arus Kas di Excel.</div>`);
 const ar=`<table class="lp"><tr><th>Uraian</th><th>${h1}</th></tr>${S1('I. AKTIVITAS OPERASI')}${S1('Penerimaan')}${pn.map(v=>A1(v[0],v[1])).join('')}${A1('Jumlah penerimaan',sm0(pn),'t')}${S1('Pengeluaran')}${pg.map(v=>A1(v[0],v[1])).join('')}${A1('Jumlah pengeluaran',sm0(pg),'t')}${A1('Arus kas dari aktivitas operasi',aop,'t')}${S1('II. AKTIVITAS INVESTASI')}${A1('Arus kas dari aktivitas investasi',0,'t')}${S1('III. AKTIVITAS PENDANAAN')}${pd.map(v=>A1(v[0],v[1])).join('')}${A1('Arus kas dari aktivitas pendanaan',apd,'t')}${A1('TOTAL ARUS KAS (I + II + III)',atot,'g')}${A1('Saldo awal kas',n.kas)}${A1('SALDO AKHIR KAS',aakh,'g')}</table>${am}`;
-return win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===lapM?'on':''}" data-lm="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="noprint" style="margin-top:10px"><button class="chip on" id="pr">Cetak / simpan PDF</button></div>${warn}`})
-+win('Rugi-Laba',`KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR · ${h1}`,rl)
-+win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,nr)
-+win('Arus Kas',`Per akhir ${bln} ${P.tahun}`,ar)
-+win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk)}
+const ek=[['Simpanan pokok',n.pokok,Z.pok],['Simpanan wajib',n.wajib,Z.w],['Simpanan khusus',n.khusus,Z.k],['Dana hibah',n.hibah,x.dhib],['Cadangan',n.cad,x.cad]];
+const E5=(a,b,d,e,f,o)=>`<tr class="${o||''}"><td>${a}</td><td>${rp(b)}</td><td>${rp(d)}</td><td>${rp(e)}</td><td>${rp(f)}</td></tr>`;
+const eR=ek.map(v=>[v[0],v[1],Math.max(v[2]-v[1],0),Math.max(v[1]-v[2],0),v[2]]).concat([['SHU',n.shu,c.shu,n.shu,c.shu]]);
+const eT=[1,2,3,4].map(m=>eR.reduce((t,r)=>t+r[m],0));
+const ekt=`<table class="lp"><tr><th>Uraian</th><th>Saldo awal</th><th>(+)</th><th>(\u2212)</th><th>Saldo akhir</th></tr>${eR.map(r=>E5(r[0],r[1],r[2],r[3],r[4])).join('')}${E5('JUMLAH',eT[0],eT[1],eT[2],eT[3],'g')}</table><div class="note noprint ${Math.abs(eT[3]-c.eq)<1?'ok':''}">${Math.abs(eT[3]-c.eq)<1?'Jumlah saldo akhir sama dengan jumlah ekuitas di Neraca.':'<b>Jumlah saldo akhir berbeda dari ekuitas di Neraca.</b>'} SHU tahun lalu seluruhnya dikurangkan karena sudah dibagikan.</div>`;
+const sb=P.shu_bagi||[],sbp=sb.reduce((t,v)=>t+v[1],0),sbl=sb.reduce((t,v)=>t+v[2],0);
+const sbt=sb.length?`<table class="lp s2"><tr><th>No</th><th>Dana / penerima</th><th>%</th><th>${h1}</th><th>${h0}</th></tr>${sb.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v[0])}</td><td>${v[1]}%</td><td>${rp(v[1]/100*c.shu)}</td><td>${rp(v[2])}</td></tr>`).join('')}<tr class="g"><td></td><td>JUMLAH</td><td>${sbp}%</td><td>${rp(sbp/100*c.shu)}</td><td>${rp(sbl)}</td></tr></table>${sbp!==100?`<div class="note noprint"><b>Jumlah persentase ${sbp}%, bukan 100%.</b> Periksa sheet Pemb. SHU di Excel.</div>`:''}<div class="note noprint">Persentase dibaca dari sheet Pemb. SHU di Excel. Angka ikut berubah kalau SHU berubah, misalnya setelah biaya riil diisi.</div>`:`<div class="note">Persentase pembagian SHU belum ada di data laporan. Jalankan ulang <b>jalankan_laporan.bat</b> dengan tambah_laporan.py terbaru.</div>`;
+const tt=P.ttd||{},ttd=`<div class="ttd"><div>${esc(tt.mengetahui||'Mengetahui,')}<br>${esc(tt.ketua_j||'Ketua Koperasi')}<br><br><br><br><b><u>${esc(tt.ketua||'')}</u></b></div><div>${esc(tt.tgl||'')}<br>${esc(tt.bend_j||'Bendahara')}<br><br><br><br><b><u>${esc(tt.bend||'')}</u></b></div></div>`;
+const np=h=>h.replace(/class="note/g,'class="note noprint');
+const cover=`<section class="win cover"><h1>LAPORAN KEUANGAN</h1><p><b>KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR</b></p><p>Tahun Buku ${P.tahun}</p><p>Per akhir ${bln} ${P.tahun}</p><p style="margin-top:44px;font-size:14px">Isi: Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, Pembagian SHU</p></section>`;
+const hid=h=>h.replace('<section class="win">','<section class="win noprint">');
+return hid(win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===lapM?'on':''}" data-lm="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="noprint" style="margin-top:10px"><button class="chip on" id="pr">Cetak paket laporan (RAT) / simpan PDF</button></div>${warn}`}))
++cover
++win('Perhitungan Hasil Usaha (Rugi-Laba)',`KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR · ${h1}`,rl)
++win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,np(nr))
++win('Arus Kas',`Per akhir ${bln} ${P.tahun}`,np(ar))
++win('Perubahan Ekuitas',`Per akhir ${bln} ${P.tahun}`,ekt)
++win('Pembagian SHU',`SHU ${h1}: ${rp(c.shu)}`,sbt+ttd)
++hid(win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk))}
 let RWYD=null;
 function logHTML(){
 if(!RWYD)return win('Riwayat Update',RWYD===false?'Riwayat tidak bisa dibuka':'Belum ada riwayat',`<div class="note">${RWYD===false?'Blok riwayat tidak cocok dengan kata sandi admin saat ini. Jalankan ulang <b>tambah_laporan.py</b>; riwayat baru dimulai dari situ.':'Riwayat dibuat otomatis oleh <b>tambah_laporan.py</b> setiap kali dijalankan. Jalankan sekali untuk memulai.'}</div>`);

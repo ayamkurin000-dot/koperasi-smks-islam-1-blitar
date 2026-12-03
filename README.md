@@ -27,7 +27,7 @@ PIN adalah kunci enkripsi data tiap anggota, jadi mengganti PIN berarti mengenkr
 
 ## Laporan Keuangan (Neraca dan Rugi-Laba), khusus admin
 
-Menu **Laporan Keuangan** (Rugi-Laba, Neraca, Arus Kas, dan pemeriksaan silang) muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
+Menu **Laporan Keuangan** (Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, Pembagian SHU, dan pemeriksaan silang) muncul di mode admin. Angka simpanan, pinjaman, dan jasa dihitung langsung dari data anggota.
 Angka tingkat koperasi (dana-dana, biaya, pajak, pembanding tahun lalu) diambil dari Excel tahunan lewat skrip, lalu disimpan terenkripsi di `data.js`.
 
 Setiap kali data berubah:
@@ -47,3 +47,7 @@ Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi me
 - Urutan kerja setelah data bulan baru dibuat: `tambah_admin.py` dulu (agar salinan admin diperbarui), lalu `jalankan_laporan.bat`.
 - `tambah_admin.py` memindahkan riwayat ke kunci admin baru selama kata sandi admin sama. Kalau kata sandi berbeda, riwayat lama tidak bisa dipindahkan dan dimulai baru.
 - Riwayat menunjukkan anggota dan bulan mana yang berubah serta selisih total, bukan nilai lama dan baru per anggota.
+
+### Cetak paket laporan (RAT)
+
+Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mencetak 6 halaman: sampul, Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, dan Pembagian SHU (dengan kolom tanda tangan Ketua dan Bendahara). Tabel pemeriksaan silang dan catatan internal tidak ikut tercetak. Hasil cetak selalu teks hitam di latar putih, juga saat aplikasi berada di mode gelap. Pilih bulan di tombol Jan sampai Des sebelum mencetak. Persentase SHU dan nama penandatangan dibaca dari Excel (sheet Pemb. SHU dan SPJ SHU), jadi jalankan `jalankan_laporan.bat` lagi kalau berubah.
