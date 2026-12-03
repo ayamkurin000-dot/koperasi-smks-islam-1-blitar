@@ -285,7 +285,7 @@ const jasa=T.jp+T.js,lain=r.lain||0,kotor=jasa+lain,bo=(r.atk||0)+(r.tak||0)+r.b
 const psp=Z.p,lk=x.dpend+x.dsos+Z.s+x.byd,eq=Z.pok+Z.w+Z.k+x.dhib+x.cad+shu;
 const kas=lk+eq-(psp+x.itoko+x.ptoko+x.brankas-x.akum);
 return{jasa,lain,kotor,bo,tp,shu,psp,lk,eq,kas,Z,x,r}}
-let lapM=-1,lapV='',homeV='',jsS='no';
+let lapM=-1,lapV='',homeV='',jsS='nom';
 function lapHTML(){const L=ALL||[],last=L.length?L[0].R.length-1:11;
 if(!LAPD)return win('Laporan Keuangan',LAPD===false?'Data laporan tidak bisa dibuka':'Data laporan belum dibuat',`<div class="note">${LAPD===false?'Blok LAP di data.js tidak cocok dengan kata sandi admin saat ini (mis. setelah tambah_admin.py dijalankan). Jalankan ulang <b>tambah_laporan.py</b>.':'Jalankan <b>tambah_laporan.py</b> dengan file Excel tahunan, lalu upload data.js (lihat README).'}</div>`);
 if(lapM<0||lapM>last){const c=cutBy(L,x=>x[1]+x[2]+x[3]+x[4]+x[5]+x[6]+x[7]+x[8]);lapM=c<0?last:c}
@@ -376,7 +376,7 @@ const pjW=win('Rincian peminjam',`${nP} peminjam dari ${A.length} anggota · tot
 const tj=A.reduce((t,a)=>t+a.tot,0),sm_=k=>A.reduce((t,a)=>t+a[k],0),JS=A.slice().sort(jsS==='nom'?(a,b)=>b.tot-a.tot||a.n-b.n:(a,b)=>a.n-b.n);
 const cl=v=>`<td class="${v<0?'neg':v===0?'z':''}">${v?rp(v):'-'}</td>`,dt=(c,t)=>`<th><i class="dt" style="background:var(--${c})"></i>${t}</th>`;
 const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','Pokok')}${dt('c2','Wajib')}${dt('c3','Sukarela')}${dt('c4','Khusus')}<th class="tj">Jumlah simpanan</th></tr>${JS.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td>${cl(a.pok)}${cl(a.w)}${cl(a.s)}${cl(a.k)}<td class="tj ${a.tot<0?'neg':''}">${rp(a.tot)}</td></tr>`).join('')}<tr class="tt"><td></td><td>JUMLAH (${A.length} anggota)</td>${cl(sm_('pok'))}${cl(sm_('w'))}${cl(sm_('s'))}${cl(sm_('k'))}<td class="tj">${rp(tj)}</td></tr></table><div class="note">Simpanan sukarela yang minus tampil merah dan mengurangi jumlah simpanan. Urut ${jsS==='nom'?'dari simpanan terbesar':'nomor anggota'}.</div>`;
-const jsc=`<div class="tg"><button class="chip ${jsS==='no'?'on':''}" data-js="no">Nomor anggota</button><button class="chip ${jsS==='nom'?'on':''}" data-js="nom">Simpanan terbesar</button></div>`;
+const jsc=`<div class="tg"><button class="chip ${jsS==='nom'?'on':''}" data-js="nom">Simpanan terbesar</button><button class="chip ${jsS==='no'?'on':''}" data-js="no">Nomor anggota</button></div>`;
 const jsW=win('Jumlah simpanan anggota',`${A.length} anggota · total simpanan <b>${rp(tj)}</b> · posisi akhir ${bln} 2026`,jst,{k:'js',h:'tall',head:jsc});
 const HW={js:jsW,sm:smW,rp:pjW},HX={dn:()=>catHTML('dn'),up:()=>catHTML('up'),ang:()=>gapHTML('ang'),jasa:()=>gapHTML('jasa'),wj:wjHTML};
 const hb=homeV?'':win('Home',`${A.length} anggota terbaca · posisi akhir ${bln} 2026`,'',{head:'<div class="note">Tekan tombol <b>Home</b> di atas, lalu pilih menu yang ingin dibuka.</div>'});
