@@ -38,6 +38,34 @@ def num(ws, cell):
         return 0
     return round(float(x), 2)
 
+def clean_label(x):
+    return re.sub(r"^[\u22c8\u1d25\u2022\-\s]+", "", str(x or "")).strip()
+
+
+def is_num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def parse_peng(ws):
+    """Rincian pengeluaran (Ren. Peng / Riil Peng): daftar kelompok beserta item dan totalnya."""
+    groups, cur = [], None
+    for r in range(8, 44):
+        a, b = ws.cell(r, 1).value, clean_label(ws.cell(r, 2).value)
+        c, d, e, f = [ws.cell(r, k).value for k in (3, 4, 5, 6)]
+        if b.upper() == "JUMLAH":
+            continue
+        if is_num(a) and b:
+            cur = {"no": int(a), "nama": b, "items": [], "tot": round(float(f), 2) if is_num(f) else 0}
+            groups.append(cur)
+            if is_num(e) and e:
+                cur["items"].append([b, c if is_num(c) else None, d if is_num(d) else None, round(float(e), 2)])
+        elif cur is not None and b:
+            if is_num(e) and e:
+                cur["items"].append([b, c if is_num(c) else None, d if is_num(d) else None, round(float(e), 2)])
+        elif cur is not None and not b and is_num(f):
+            cur["tot"] = round(float(f), 2)
+    return groups
+
 
 def build_lap(path):
     wb = load_workbook(path, data_only=True, keep_vba=False)
@@ -80,6 +108,32 @@ def build_lap(path):
                "wajib": num(nl, "P22"), "sukarela": num(nl, "P15"), "khusus": num(nl, "P20"),
                "jasa": num(nl, "N26"), "shu": num(rl, "C21"), "total": num(kp, "B31")},
     }
+    if all(n in wb.sheetnames for n in ("Rencana R-L", "Ren. Peng", "Riil Peng")):
+        rr = wb["Rencana R-L"]
+        try:
+            wf = load_workbook(path, read_only=True, data_only=False)
+            link = str(wf["Rencana R-L"]["D9"].value).replace(" ", "") == "=C9"
+        except Exception:
+            link = False
+        g27, g26 = parse_peng(wb["Ren. Peng"]), parse_peng(wb["Riil Peng"])
+        P["rapb"] = {
+            "rl": {"jasa27_link": link, "jasa27": num(rr, "D9"), "lain27": num(rr, "D10"), "atk27": num(rr, "D14"),
+                   "tak27": num(rr, "D15"), "beban27": num(rr, "D16"), "pajak27": num(rr, "D19"),
+                   "jasa26p": num(rr, "E9"), "lain26p": num(rr, "E10"), "atk26p": num(rr, "E14"),
+                   "tak26p": num(rr, "E15"), "beban26p": num(rr, "E16"), "pajak26p": num(rr, "E19")},
+            "rinci": g27,
+            "riil": {str(x["no"]): x["tot"] for x in g26},
+            "tot27": num(wb["Ren. Peng"], "F43"), "totriil": num(wb["Riil Peng"], "F43"),
+        }
+    if "Pemb. SHU" in wb.sheetnames:
+        pb = wb["Pemb. SHU"]
+        P["shu_bagi"] = [[str(pb.cell(r, 2).value).strip(), num(pb, f"C{r}"), num(pb, f"E{r}")]
+                         for r in range(7, 14) if pb.cell(r, 2).value]
+    if "SPJ SHU" in wb.sheetnames:
+        sp = wb["SPJ SHU"]
+        sv = lambda c: re.sub(r"\s+", " ", str(sp[c].value or "")).strip()
+        P["ttd"] = {"mengetahui": sv("E177"), "ketua_j": sv("E178"), "ketua": sv("E181"),
+                    "tgl": sv("AE177"), "bend_j": sv("AE178"), "bend": sv("AE181")}
     if "Arus Kas" in wb.sheetnames:
         P["xl"]["arus"] = num(wb["Arus Kas"], "D41")  # saldo akhir kas menurut sheet Arus Kas
     return P
@@ -94,6 +148,9 @@ LABEL = {
     "xl.wajib": "Simpanan wajib (Excel)", "xl.sukarela": "Simpanan sukarela (Excel)",
     "xl.khusus": "Simpanan khusus (Excel)", "xl.jasa": "Jasa simpan pinjam (Excel)", "xl.shu": "SHU (Excel)",
     "xl.total": "Total aset (Excel)", "xl.arus": "Saldo akhir Arus Kas (Excel)",
+    "rekon.total": "Saldo kas dan bank riil (rekonsiliasi)",
+    "rapb.beban27": "Rencana pengeluaran tahun depan (RAPB)", "rapb.pajak27": "Rencana pajak tahun depan",
+    "rapb.jasa27": "Rencana jasa simpan pinjam tahun depan", "rapb.totriil": "Total pengeluaran riil (Riil Peng)",
     "akhir_x.ptoko": "Piutang toko", "akhir_x.itoko": "Investasi toko", "akhir_x.brankas": "Brankas",
     "akhir_x.akum": "Akumulasi penyusutan brankas", "akhir_x.dpend": "Dana pendidikan",
     "akhir_x.dsos": "Dana sosial", "akhir_x.dhib": "Dana hibah", "akhir_x.cad": "Cadangan",
@@ -116,6 +173,16 @@ def delta(old, new):
 
 def flat(P):
     o = {"tahun": P["tahun"]}
+    if P.get("rapb"):
+        o["rapb.beban27"] = P["rapb"]["rl"]["beban27"]
+        o["rapb.pajak27"] = P["rapb"]["rl"]["pajak27"]
+        if not P["rapb"]["rl"]["jasa27_link"]:
+            o["rapb.jasa27"] = P["rapb"]["rl"]["jasa27"]
+        o["rapb.totriil"] = P["rapb"]["totriil"]
+    if P.get("rekon"):
+        o["rekon.total"] = round(sum(v[1] for v in P["rekon"]["akun"]), 2)
+    if P.get("shu_bagi"):
+        o["shu.pct"] = "/".join(f"{v[1]:g}" for v in P["shu_bagi"])
     for g in ("akhir_x", "rl", "xl"):
         for k, v in P.get(g, {}).items():
             o[f"{g}.{k}"] = v
@@ -213,6 +280,14 @@ def make_diff(prev, cur):
     pk, ck = prev["k"], cur["k"]
     for k in list(ck) + [k for k in pk if k not in ck]:
         o, n = pk.get(k), ck.get(k)
+        if isinstance(o, str) or isinstance(n, str):
+            if o is None:
+                L.append(["baru", f"Persentase pembagian SHU: {n}"])
+            elif n is None:
+                L.append(["hapus", "Persentase pembagian SHU tidak ada lagi"])
+            elif o != n:
+                L.append(["ubah", f"Persentase pembagian SHU: {o} \u2192 {n}"])
+            continue
         if o is None:
             L.append(["baru", f"{label_of(k)}: {rp(n)}"] if k != "tahun" else ["ubah", f"Tahun laporan: {n}"])
         elif n is None:
@@ -236,16 +311,114 @@ def excel_saved(path):
     except Exception:
         return ""
 
+TEMPLATE_KAS = """# REKONSILIASI KAS  (diisi bendahara)
+# Isi saldo kas dan bank yang SEBENARNYA pada tanggal laporan, simpan, lalu jalankan jalankan_laporan.bat.
+# Baris yang diawali tanda # diabaikan. Hapus tanda # di depan baris yang ingin dipakai.
+#
+# 1) Tanggal saldo (hari-bulan-tahun):
+# tanggal = 31-12-2026
+#
+# 2) Saldo riil. Awali nama dengan kata "kas" atau "bank". Titik pemisah ribuan boleh dipakai.
+# kas tunai = 2.500.000
+# bank BRI = 350.000.000
+# bank BSI = 12.000.000
+#
+# 3) Opsional, selisih yang sudah diketahui penyebabnya:
+#    awali dengan + : sudah tercatat di laporan tetapi belum ada di saldo riil
+#                     (mis. setoran dalam perjalanan, uang masih di kolektor)
+#    awali dengan - : sudah tercatat keluar di laporan tetapi belum keluar dari saldo riil
+#                     (mis. cek atau transfer beredar)
+# + setoran dalam perjalanan = 1.000.000
+# - cek beredar = 500.000
+"""
+
+
+def parse_angka(s):
+    s = s.strip().lower().replace("rp", "").replace(" ", "")
+    if not s:
+        raise ValueError("angka kosong")
+    neg = s.startswith("-") or (s.startswith("(") and s.endswith(")"))
+    s = s.strip("()-")
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "," in s:
+        s = s.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", s) else s.replace(",", ".")
+    elif "." in s and re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+        s = s.replace(".", "")
+    try:
+        v = float(s)
+    except ValueError:
+        raise ValueError("bukan angka")
+    return -v if neg else v
+
+
+def parse_tanggal(s):
+    s = s.strip()
+    for f in ("%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d", "%d.%m.%Y"):
+        try:
+            return datetime.strptime(s, f).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    raise ValueError(f"tanggal tidak dikenali: {s}")
+
+
+def read_rekon(path):
+    """Baca rekonsiliasi_kas.txt. Hasil: (dict atau None, daftar pesan)."""
+    msgs, tgl, akun, tambah, kurang = [], "", [], [], []
+    for no, raw in enumerate(open(path, encoding="utf-8-sig").read().splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            msgs.append(f"baris {no} diabaikan (tidak ada tanda =): {line[:50]}")
+            continue
+        left, right = [x.strip() for x in line.split("=", 1)]
+        try:
+            low = left.lower()
+            if low == "tanggal":
+                tgl = parse_tanggal(right)
+            elif low.startswith("kas") or low.startswith("bank"):
+                akun.append([left, round(parse_angka(right), 2)])
+            elif left.startswith("+"):
+                tambah.append([left[1:].strip() or "Penyesuaian", round(parse_angka(right), 2)])
+            elif left.startswith("-"):
+                kurang.append([left[1:].strip() or "Penyesuaian", round(parse_angka(right), 2)])
+            else:
+                msgs.append(f"baris {no} diabaikan (nama harus diawali kas, bank, + atau -): {left[:40]}")
+        except ValueError as e:
+            msgs.append(f"baris {no} diabaikan ({e}): {line[:50]}")
+    if not akun:
+        return None, msgs + ["belum ada baris saldo kas/bank yang diisi"]
+    if not tgl:
+        msgs.append("tanggal belum diisi (baris 'tanggal = 31-12-2026')")
+    return {"tgl": tgl, "akun": akun, "tambah": tambah, "kurang": kurang}, msgs
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("xlsm", help="file Excel laporan tahunan, mis. 2026.xlsm")
     ap.add_argument("--data", default="data.js")
     ap.add_argument("--admin-pass", help="kata sandi admin (kalau kosong, akan ditanya)")
+    ap.add_argument("--kas", help="file saldo kas/bank riil (default: rekonsiliasi_kas.txt di folder data.js)")
     ap.add_argument("--json", help="hanya tulis JSON hasil ekstraksi ke file ini (tanpa enkripsi), untuk dicek")
     a = ap.parse_args()
 
     P = build_lap(a.xlsm)
+    kas_path = a.kas or os.path.join(os.path.dirname(os.path.abspath(a.data)), "rekonsiliasi_kas.txt")
+    if os.path.exists(kas_path):
+        rk, pesan = read_rekon(kas_path)
+        for m in pesan:
+            print("  rekonsiliasi_kas.txt:", m)
+        if rk:
+            P["rekon"] = rk
+            tg = datetime.strptime(rk["tgl"], "%Y-%m-%d").strftime("%d-%m-%Y") if rk["tgl"] else "(tanggal belum diisi)"
+            print(f"Rekonsiliasi kas: saldo riil {rp(sum(v[1] for v in rk['akun']))} per {tg}"
+                  f" dari {len(rk['akun'])} akun.")
+        else:
+            print("Rekonsiliasi kas dilewati (file belum diisi).")
+    elif not a.json:
+        open(kas_path, "w", encoding="utf-8").write(TEMPLATE_KAS)
+        print("Dibuat contoh rekonsiliasi_kas.txt. Isi saldo kas/bank yang sebenarnya di file itu untuk memakai fitur Rekonsiliasi Kas.")
     if a.json:
         json.dump(P, open(a.json, "w"), indent=1, ensure_ascii=False)
         print("JSON ditulis ke", a.json)
