@@ -207,7 +207,7 @@ const win=(t,sub,body,o={})=>`<section class="win"><div class="wh"><h2>${t}</h2>
 const stat=(a,n)=>`<span>${a} <b class="${n>0?'wr':''}">${n} anggota</b></span>`;
 function paint(h,r){const p=$('#ap'),m={};p.querySelectorAll('[data-wk]').forEach(x=>m[x.dataset.wk]=[x.scrollTop,x.scrollLeft]);p.innerHTML=h;
 p.querySelectorAll('[data-wk]').forEach(x=>{const v=m[x.dataset.wk];if(v&&!(r&&r.includes(x.dataset.wk))){x.scrollTop=v[0];x.scrollLeft=v[1]}})}
-function admBar(){const B=[['rekap','Home','Home'],['m','Anggota','Tampilan Per Anggota'],['cat','Sukarela','Simpanan Sukarela'],['gap','Angsuran<br>&amp; Jasa','Angsuran dan Jasa Bolong'],['wj','Wajib','Simpanan Wajib'],['keu','Rekap<br>Keuangan','Rekap Keuangan'],['lap','Laporan<br>Keuangan','Neraca dan Rugi-Laba'],['rw','Riwayat<br>Update','Riwayat update data']];
+function admBar(){const B=[['rekap','Home','Home'],['m','Anggota','Tampilan Per Anggota'],['keu','Rekap<br>Keuangan','Rekap Keuangan'],['lap','Laporan<br>Keuangan','Neraca dan Rugi-Laba'],['rw','Riwayat<br>Update','Riwayat update data']];
 return`<div class="ab">${B.map(b=>`<button class="fb ${view===b[0]?'on':''}" data-a="${b[0]}" aria-pressed="${view===b[0]}" title="${b[2]}">${b[1]}</button>`).join('')}</div>`}
 function tog(v){const was=view;window.scrollTo(0,0);
 if(v==='rekap'||v===view){if(was==='rekap')return;view='rekap';homeV='';D=null;anim='up';draw();return}
@@ -376,9 +376,9 @@ const cl=v=>`<td class="${v<0?'neg':v===0?'z':''}">${v?rp(v):'-'}</td>`,dt=(c,t)
 const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','Pokok')}${dt('c2','Wajib')}${dt('c3','Sukarela')}${dt('c4','Khusus')}<th class="tj">Jumlah simpanan</th></tr>${JS.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td>${cl(a.pok)}${cl(a.w)}${cl(a.s)}${cl(a.k)}<td class="tj ${a.tot<0?'neg':''}">${rp(a.tot)}</td></tr>`).join('')}<tr class="tt"><td></td><td>JUMLAH (${A.length} anggota)</td>${cl(sm_('pok'))}${cl(sm_('w'))}${cl(sm_('s'))}${cl(sm_('k'))}<td class="tj">${rp(tj)}</td></tr></table><div class="note">Simpanan sukarela yang minus tampil merah dan mengurangi jumlah simpanan. Urut ${jsS==='nom'?'dari simpanan terbesar':'nomor anggota'}.</div>`;
 const jsc=`<div class="tg"><button class="chip ${jsS==='no'?'on':''}" data-js="no">Nomor anggota</button><button class="chip ${jsS==='nom'?'on':''}" data-js="nom">Simpanan terbesar</button></div>`;
 const jsW=win('Jumlah simpanan anggota',`${A.length} anggota · total simpanan <b>${rp(tj)}</b> · posisi akhir ${bln} 2026`,jst,{k:'js',h:'tall',head:jsc});
-const HV=[['js','Jumlah Simpanan'],['sm','Sukarela Minus'],['rp','Rincian Peminjam']],HW={js:jsW,sm:smW,rp:pjW};
+const HV=[['js','Jumlah Simpanan'],['sm','Sukarela Minus'],['rp','Rincian Peminjam'],['cat','Simpanan Sukarela'],['gap','Angsuran &amp; Jasa'],['wj','Simpanan Wajib']],HW={js:jsW,sm:smW,rp:pjW},HX={cat:catHTML,gap:gapHTML,wj:wjHTML};
 const hb=win('Home',`${A.length} anggota terbaca · posisi akhir ${bln} 2026`,'',{head:`<div class="lbar">${HV.map(v=>`<button class="chip ${homeV===v[0]?'on':''}" data-hv="${v[0]}" aria-pressed="${homeV===v[0]}">${v[1]}</button>`).join('')}</div>${homeV?'':'<div class="note">Pilih salah satu tombol di atas untuk menampilkan datanya.</div>'}`});
-return warn+hb+(homeV&&HW[homeV]?HW[homeV]:'')}
+return warn+hb+(homeV&&HX[homeV]?HX[homeV]():homeV&&HW[homeV]?HW[homeV]:'')}
 $('#go').onclick=async()=>{const no=resolveNo(),adm=no===AD,pin=adm?$('#pin').value:$('#pin').value.trim().toUpperCase(),b=$('#go');$('#er').textContent='';
 if(Date.now()<lockT){$('#er').textContent='Terlalu banyak percobaan salah. Tunggu 30 detik lalu coba lagi.';return}
 if(!no||!pin){$('#er').textContent=adm?'Isi kata sandi admin.':'Pilih nama dari daftar dan isi PIN.';return}

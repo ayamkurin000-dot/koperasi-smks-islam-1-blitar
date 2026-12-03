@@ -54,7 +54,7 @@ Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mence
 
 ### Menu Home (tampilan admin)
 
-Halaman **Home** punya tiga tombol pilihan: **Jumlah Simpanan**, **Sukarela Minus**, dan **Rincian Peminjam**. Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
+Halaman **Home** punya enam tombol pilihan: **Jumlah Simpanan**, **Sukarela Minus**, **Rincian Peminjam**, **Simpanan Sukarela**, **Angsuran & Jasa**, dan **Simpanan Wajib** (tiga tombol terakhir dulu ada di bilah atas, sekarang dipindah ke Home dan isinya tidak berubah). Sebelum ada yang ditekan, tidak ada tabel yang tampil; tekan tombol yang sama sekali lagi untuk menutupnya.
 
 - **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Bisa diurutkan menurut nomor anggota atau simpanan terbesar. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
 - **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.
