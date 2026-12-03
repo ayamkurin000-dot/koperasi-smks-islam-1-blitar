@@ -133,6 +133,12 @@ box-shadow:0 3px 0 color-mix(in srgb,var(--ac) 50%,#000),0 5px 7px rgba(0,0,0,.2
 @media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff!important;--card:#fff!important;--text:#000!important;--muted:#444!important;--line:#999!important;--ac:#1f7a4d!important;--acs:#fff!important;--wr:#900!important;--wrs:#fff!important;color-scheme:light!important}
 body,.win,.wh,.wsc{color:#000!important;background:#fff!important;box-shadow:none!important}.win{break-after:page;page-break-after:always;border:0!important;margin:0!important}
 .cover{display:block!important;text-align:center;padding:110px 20px}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}.ttd{display:flex!important}.lp td,.lp th{font-size:12px;padding:3px 8px!important}tr{break-inside:avoid}@page{size:A4;margin:12mm}}
+.pkg{display:none}.lbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.lbar .chip{font-family:inherit}
+.lmenu{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.lmenu .lg1{padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+.lmenu .mi{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.lmenu .mi.on{background:var(--ac);color:var(--acf,#fff)}
+@media print{.pkg{display:block}}
 .ac{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}.ac b{font-weight:inherit;white-space:nowrap}.ac i{font-style:normal}.ac:not(.ng) b::after{content:")";visibility:hidden}
 </style></head><body><header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span>STM ISLAM BLITAR</span></div><button id="thb" aria-label="Pengaturan tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 004-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button><div id="hu" class="hide"><span id="hun"></span><button id="huo" aria-label="Menu akun" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div><button id="hul" class="hide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
 <div id="tb" class="hide"></div>
@@ -205,7 +211,7 @@ function tog(v){const was=view;window.scrollTo(0,0);
 if(v==='rekap'||v===view){if(was==='rekap')return;view='rekap';D=null;anim='up';draw();return}
 anim=was==='rekap'?'down':'swap';
 if(v==='m'){openM(lastNo||Object.keys(DB).sort((a,b)=>a-b)[0]);return}
-view=v;D=null;draw()}
+if(v==='lap'){lapV='';lapMenu=true}view=v;D=null;draw()}
 function copyKeu(b){(navigator.clipboard?navigator.clipboard.writeText(lastTsv):Promise.reject()).then(()=>{b.textContent='Tersalin ✓'}).catch(()=>{prompt('Salin teks ini (Ctrl+C):',lastTsv)})}
 const cutSuk=L=>{const n=L.length;let c=0;if(!n)return 11;for(let i=0;i<L[0].m.length;i++)if(L.filter(a=>a.m[i][2]>0||a.m[i][3]>0).length>=Math.max(3,Math.ceil(n*.05)))c=i;return c};
 function analisaSuk(a,c){const v=a.m.slice(0,c+1).map(x=>x[2]),f=new Map();v.forEach((x,i)=>{const e=f.get(x)||{n:0,i};e.n++;f.set(x,e)});
@@ -274,7 +280,7 @@ const jasa=T.jp+T.js,lain=r.lain||0,kotor=jasa+lain,bo=(r.atk||0)+(r.tak||0)+r.b
 const psp=Z.p,lk=x.dpend+x.dsos+Z.s+x.byd,eq=Z.pok+Z.w+Z.k+x.dhib+x.cad+shu;
 const kas=lk+eq-(psp+x.itoko+x.ptoko+x.brankas-x.akum);
 return{jasa,lain,kotor,bo,tp,shu,psp,lk,eq,kas,Z,x,r}}
-let lapM=-1;
+let lapM=-1,lapV='',lapMenu=false;
 function lapHTML(){const L=ALL||[],last=L.length?L[0].R.length-1:11;
 if(!LAPD)return win('Laporan Keuangan',LAPD===false?'Data laporan tidak bisa dibuka':'Data laporan belum dibuat',`<div class="note">${LAPD===false?'Blok LAP di data.js tidak cocok dengan kata sandi admin saat ini (mis. setelah tambah_admin.py dijalankan). Jalankan ulang <b>tambah_laporan.py</b>.':'Jalankan <b>tambah_laporan.py</b> dengan file Excel tahunan, lalu upload data.js (lihat README).'}</div>`);
 if(lapM<0||lapM>last){const c=cutBy(L,x=>x[1]+x[2]+x[3]+x[4]+x[5]+x[6]+x[7]+x[8]);lapM=c<0?last:c}
@@ -312,8 +318,8 @@ else{const ra=rk.akun||[],rt=rk.tambah||[],rg=rk.kurang||[],rs=ra.reduce((t,v)=>
 const rm=rk.tgl?+rk.tgl.slice(5,7)-1:-1,rtn=rk.tgl&&+rk.tgl.slice(0,4)===P.tahun&&rm!==lapM?`<div class="note"><b>Periksa bulan:</b> saldo riil per ${rf(rk.tgl)}, sedangkan laporan yang dipilih sampai ${bln}. Pilih bulan ${BL[rm]} agar sebanding.</div>`:'';
 const RR=(a,b,o)=>`<tr class="${o||''}"><td>${a}</td><td>${rp(b)}</td></tr>`,RS=a=>`<tr class="s"><td colspan="2">${a}</td></tr>`;
 rkt=`<table class="lp"><tr><th>Uraian</th><th>Jumlah</th></tr>${RS('SALDO RIIL'+(rk.tgl?' per '+rf(rk.tgl):''))}${ra.map(v=>RR(esc(v[0]),v[1])).join('')}${RR('Jumlah saldo riil',rs,'t')}${rt.length||rg.length?RS('PENYESUAIAN'):''}${rt.map(v=>RR('(+) '+esc(v[0]),v[1])).join('')}${rg.map(v=>RR('(\u2212) '+esc(v[0]),-v[1])).join('')}${rt.length||rg.length?RR('Saldo riil setelah penyesuaian',radj,'t'):''}${RS('KAS DI LAPORAN')}${RR('Kas pada Neraca (penyeimbang), per '+bln,c.kas,'t')}${RR('SELISIH (saldo riil \u2212 kas laporan)',rsl,'gt')}</table>${rtn}<div class="note ${rok?'ok':''}">${rok?'<b>Cocok.</b> Kas di laporan sama dengan saldo kas dan bank yang sebenarnya.':rsl<0?`<b>Saldo riil lebih kecil ${rp(-rsl)}</b> dari Kas laporan. Kemungkinan ada pengeluaran yang belum tercatat, atau penerimaan yang tercatat belum benar-benar masuk.`:`<b>Saldo riil lebih besar ${rp(rsl)}</b> dari Kas laporan. Kemungkinan ada penerimaan yang belum tercatat, atau pengeluaran yang tercatat lebih besar dari yang benar-benar keluar.`}</div>`}
-const rb=P.rapb;let rbw;
-if(!rb)rbw=hid(win('Rencana Laba Rugi (RK dan RAPB)','Belum ada data rencana',`<div class="note">Data rencana belum ada di laporan. Jalankan ulang <b>jalankan_laporan.bat</b> dengan tambah_laporan.py terbaru.</div>`));
+const rb=P.rapb;let rbw,rbw2='';
+if(!rb)rbw=win('Rencana Laba Rugi (RK dan RAPB)','Belum ada data rencana',`<div class="note">Data rencana belum ada di laporan. Jalankan ulang <b>jalankan_laporan.bat</b> dengan tambah_laporan.py terbaru.</div>`);
 else{const q1=rb.rl,y1=P.tahun,y2=y1+1,j7=q1.jasa27_link?c.jasa:q1.jasa27;
 const col=(j,l,a,t,b,p)=>{const k=j+l,o=a+t+b,sb=k-o;return{j,l,a,t,b,k,o,sb,p,shu:sb-p}};
 const C1=col(c.jasa,c.lain,c.r.atk,c.r.tak,c.r.beban,c.r.pajak),C7=col(j7,q1.lain27,q1.atk27,q1.tak27,q1.beban27,q1.pajak27),C6=col(q1.jasa26p,q1.lain26p,q1.atk26p,q1.tak26p,q1.beban26p,q1.pajak26p);
@@ -324,21 +330,27 @@ const dv=C1.shu?Math.abs((C7.shu-C1.shu)/C1.shu*100).toFixed(1).replace('.',',')
 const gr=rb.rinci||[],rbd=gr.map(x=>`<tr class="s"><td colspan="4">${x.no}. ${esc(x.nama)}</td></tr>${x.items.map(v=>`<tr><td>${esc(v[0])}</td><td>${v[1]==null?'':v[1]}</td><td>${v[2]?rp(v[2]):''}</td><td>${rp(v[3])}</td></tr>`).join('')}<tr class="t"><td>Jumlah kelompok ${x.no}</td><td></td><td></td><td>${rp(x.tot)}</td></tr>`).join('');
 const rbk=gr.map(x=>{const rl2=(rb.riil||{})[x.no]||0;return`<tr><td>${x.no}. ${esc(x.nama)}</td><td>${rp(rl2)}</td><td>${rp(x.tot)}</td><td>${rp(x.tot-rl2)}</td></tr>`}).join('');
 const lamp=`<table class="lp"><tr><th>Uraian</th><th>Jumlah</th><th>Harga satuan</th><th>Total</th></tr>${rbd}<tr class="gt"><td>JUMLAH RENCANA PENGELUARAN ${y2}</td><td></td><td></td><td>${rp(rb.tot27)}</td></tr></table><h3 style="margin:22px 0 6px;font-size:1em">Perbandingan per kelompok</h3><table class="lp"><tr><th>Kelompok</th><th>Riil ${y1}</th><th>Rencana ${y2}</th><th>Selisih</th></tr>${rbk}<tr class="gt"><td>JUMLAH</td><td>${rp(rb.totriil)}</td><td>${rp(rb.tot27)}</td><td>${rp(rb.tot27-rb.totriil)}</td></tr></table>`;
-rbw=win('Rencana Laba Rugi (RK dan RAPB)',`Realisasi ${y1} (s.d. ${bln}) dibanding rencana ${y2} dan rencana ${y1}`,rbt+rbn)+win(`Lampiran RAPB: Rincian Rencana Pengeluaran ${y2}`,'Rincian per kelompok dan perbandingan dengan pengeluaran riil',lamp)}
+rbw=win('Rencana Laba Rugi (RK dan RAPB)',`Realisasi ${y1} (s.d. ${bln}) dibanding rencana ${y2} dan rencana ${y1}`,rbt+rbn);rbw2=win(`Lampiran RAPB: Rincian Rencana Pengeluaran ${y2}`,'Rincian per kelompok dan perbandingan dengan pengeluaran riil',lamp)}
+const NLa=[['Kas (penyeimbang)','D',n.kas,c.kas],['Piutang simpan pinjam','D',n.psp,c.psp],['Investasi toko','D',n.itoko,x.itoko],['Piutang toko','D',n.ptoko,x.ptoko],['Brankas','D',n.brankas,x.brankas],['Akumulasi penyusutan brankas','K',n.akum,x.akum],['Dana pendidikan','K',n.dpend,x.dpend],['Dana sosial','K',n.dsos,x.dsos],['Simpanan sukarela','K',n.sukarela,Z.s],['Beban yang masih harus dibayar','K',n.byd,x.byd],['Simpanan pokok','K',n.pokok,Z.pok],['Simpanan wajib','K',n.wajib,Z.w],['Simpanan khusus','K',n.khusus,Z.k],['Dana hibah','K',n.hibah,x.dhib],['Cadangan','K',n.cad,x.cad],['SHU (awal: SHU tahun lalu)','K',n.shu,c.shu]];
+const NLr=NLa.map(([a,sd,o,e])=>{const d=e-o,mD=(sd==='D'?d>0:d<0)?Math.abs(d):0,mK=(sd==='D'?d<0:d>0)?Math.abs(d):0;return[a,sd==='D'?o:0,sd==='K'?o:0,mD,mK,sd==='D'?e:0,sd==='K'?e:0]});
+const NLs=[1,2,3,4,5,6].map(i=>NLr.reduce((t,r)=>t+r[i],0)),nlok=Math.abs(NLs[0]-NLs[1])<1&&Math.abs(NLs[2]-NLs[3])<1&&Math.abs(NLs[4]-NLs[5])<1;
+const nlt=`<table class="lp"><tr><th rowspan="2">Akun</th><th colspan="2">Neraca awal</th><th colspan="2">Mutasi</th><th colspan="2">Neraca akhir</th></tr><tr><th>Debet</th><th>Kredit</th><th>Debet</th><th>Kredit</th><th>Debet</th><th>Kredit</th></tr>${NLr.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${v?rp(v):'-'}</td>`).join('')}</tr>`).join('')}<tr class="gt"><td>JUMLAH</td>${NLs.map(v=>`<td>${rp(v)}</td>`).join('')}</tr></table><div class="note ${nlok?'ok':''}">${nlok?'<b>Seimbang.</b> Jumlah debet sama dengan jumlah kredit pada neraca awal, mutasi, dan neraca akhir.':'<b>Tidak seimbang.</b> Periksa data laporan.'} Mutasi adalah selisih neraca akhir (per ${bln}) terhadap neraca awal (akhir ${h0}). Kas adalah angka penyeimbang.</div>`;
+const pcs=(b,d)=>d?((b-d)/Math.abs(d)*100).toFixed(1).replace('.',',')+'%':'-';
+const KR=(a,b,d,o)=>`<tr class="${o||''}"><td>${a}</td><td>${rp(b)}</td><td>${rp(d)}</td><td>${rp(b-d)}</td><td>${pcs(b,d)}</td></tr>`,KS=a=>`<tr class="s"><td colspan="5">${a}</td></tr>`;
+const kpt=`<table class="lp"><tr><th>Uraian</th><th>Per ${h1.slice(5)}</th><th>Per akhir ${h0}</th><th>Selisih</th><th>%</th></tr>${KS('ASET')}${KR('Kas (penyeimbang)',c.kas,n.kas)}${KR('Piutang simpan pinjam',c.psp,n.psp)}${KR('Investasi toko',x.itoko,n.itoko)}${KR('Piutang toko',x.ptoko,n.ptoko)}${KR('Brankas (setelah penyusutan)',at,at0)}${KR('TOTAL ASET',al+at,al0+at0,'gt')}${KS('KEWAJIBAN')}${KR('Dana pendidikan',x.dpend,n.dpend)}${KR('Dana sosial',x.dsos,n.dsos)}${KR('Simpanan sukarela',Z.s,n.sukarela)}${KR('Beban yang masih harus dibayar',x.byd,n.byd)}${KR('Jumlah kewajiban',kw,kw0,'t')}${KS('EKUITAS')}${KR('Simpanan pokok',Z.pok,n.pokok)}${KR('Simpanan wajib',Z.w,n.wajib)}${KR('Simpanan khusus',Z.k,n.khusus)}${KR('Dana hibah',x.dhib,n.hibah)}${KR('Cadangan',x.cad,n.cad)}${KR('SHU tahun berjalan',c.shu,n.shu)}${KR('Jumlah ekuitas',c.eq,eq0,'t')}${KR('TOTAL KEWAJIBAN DAN EKUITAS',kw+c.eq,kw0+eq0,'gt')}${KS('HASIL USAHA')}${KR('Jasa simpan pinjam',c.jasa,r0.jasa)}${KR('Pendapatan lain-lain',c.lain,r0.lain)}${KR('Total beban operasional',c.bo,bo0)}${KR('Pajak',c.r.pajak,r0.pajak)}${KR('SISA HASIL USAHA (SHU)',c.shu,k0-tp0,'gt')}</table><div class="note">Kolom tahun ini dihitung sampai ${bln}, sedangkan kolom tahun lalu satu tahun penuh, jadi selisih hasil usaha baru sebanding setelah data Desember terisi.</div>`;
 const tt=P.ttd||{},ttd=`<div class="ttd"><div>${esc(tt.mengetahui||'Mengetahui,')}<br>${esc(tt.ketua_j||'Ketua Koperasi')}<br><br><br><br><b><u>${esc(tt.ketua||'')}</u></b></div><div>${esc(tt.tgl||'')}<br>${esc(tt.bend_j||'Bendahara')}<br><br><br><br><b><u>${esc(tt.bend||'')}</u></b></div></div>`;
 const np=h=>h.replace(/class="note/g,'class="note noprint');
 const cover=`<section class="win cover"><h1>LAPORAN KEUANGAN</h1><p><b>KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR</b></p><p>Tahun Buku ${P.tahun}</p><p>Per akhir ${bln} ${P.tahun}</p><p style="margin-top:44px;font-size:14px">Isi: Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, Pembagian SHU, Rencana Laba Rugi (RAPB)</p></section>`;
 const hid=h=>h.replace('<section class="win">','<section class="win noprint">');
-return hid(win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===lapM?'on':''}" data-lm="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="noprint" style="margin-top:10px"><button class="chip on" id="pr">Cetak paket laporan (RAT) / simpan PDF</button></div>${warn}`}))
-+cover
-+win('Perhitungan Hasil Usaha (Rugi-Laba)',`KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR · ${h1}`,rl)
-+win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,np(nr))
-+win('Arus Kas',`Per akhir ${bln} ${P.tahun}`,np(ar))
-+win('Perubahan Ekuitas',`Per akhir ${bln} ${P.tahun}`,ekt)
-+win('Pembagian SHU',`SHU ${h1}: ${rp(c.shu)}`,sbt+ttd)
-+rbw
-+hid(win('Rekonsiliasi Kas',rk?`Saldo riil vs Kas laporan, per ${bln} ${P.tahun}`:'Belum ada data saldo riil',rkt))
-+hid(win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk))}
+const wRL=win('Perhitungan Hasil Usaha (Rugi-Laba)',`KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR · ${h1}`,rl),wNR=f=>win('Neraca',`Per akhir ${bln} ${P.tahun} dibanding akhir ${h0}`,f(nr)),wAK=f=>win('Arus Kas',`Per akhir ${bln} ${P.tahun}`,f(ar)),wEK=win('Perubahan Ekuitas',`Per akhir ${bln} ${P.tahun}`,ekt),wSH=win('Pembagian SHU',`SHU ${h1}: ${rp(c.shu)}`,sbt+ttd);
+const W={nl:win('Neraca Lajur',`Per akhir ${bln} ${P.tahun}`,nlt),kp:win('Komparatif',`${h1} dibanding akhir ${h0}`,kpt),rl:wRL,nr:wNR(h=>h),ak:wAK(h=>h),ek:wEK,shu:wSH,rk:rbw,rp:rb?rbw2:rbw,rc:win('Rekonsiliasi Kas',rk?`Saldo riil vs Kas laporan, per ${bln} ${P.tahun}`:'Belum ada data saldo riil',rkt),pc:win('Pemeriksaan silang dengan Excel','Hitungan aplikasi dari data anggota vs angka di file Excel',pk)};
+const MN=[['Laporan utama',[['nl','Neraca Lajur'],['kp','Komparatif'],['rl','Rugi-Laba (Hasil Usaha)'],['nr','Neraca'],['ak','Arus Kas'],['ek','Perubahan Ekuitas'],['shu','Pembagian SHU']]],['Rencana',[['rk','Rencana Laba Rugi (RK dan RAPB)'],['rp','Lampiran RAPB']]],['Pemeriksaan',[['rc','Rekonsiliasi Kas'],['pc','Pemeriksaan silang dengan Excel']]]];
+const cur=(MN.flatMap(g=>g[1]).find(v=>v[0]===lapV)||[])[1];
+const menu=lapMenu?`<div class="lmenu noprint">${MN.map(g=>`<div class="lg1">${g[0]}</div>${g[1].map(v=>`<button class="mi ${v[0]===lapV?'on':''}" data-lv="${v[0]}">${v[1]}</button>`).join('')}`).join('')}</div>`:'';
+const kosong=lapV?'':`<div class="note noprint">Belum ada laporan yang ditampilkan. Pilih jenis laporan dari menu <b>Pilih laporan</b>.</div>`;
+return hid(win('Laporan Keuangan',`${L.length} anggota terbaca · Tahun ${P.tahun}`,'',{head:`<div class="chips noprint">${BL.slice(0,last+1).map((m,i)=>`<button class="chip ${i===lapM?'on':''}" data-lm="${i}">${m.slice(0,3)}</button>`).join('')}</div><div class="lbar noprint"><button class="chip on" data-lmenu="1" aria-expanded="${lapMenu}">${cur?esc(cur):'Pilih laporan'} ${lapMenu?'\u25B4':'\u25BE'}</button><button class="chip" id="pr">Cetak paket laporan (RAT) / simpan PDF</button></div>${menu}${kosong}${warn}`}))
++(lapV&&W[lapV]?hid(W[lapV]):'')
++`<div class="pkg">${cover}${wRL}${wNR(np)}${wAK(np)}${wEK}${wSH}${rb?rbw+rbw2:''}</div>`}
 let RWYD=null;
 function logHTML(){
 if(!RWYD)return win('Riwayat Update',RWYD===false?'Riwayat tidak bisa dibuka':'Belum ada riwayat',`<div class="note">${RWYD===false?'Blok riwayat tidak cocok dengan kata sandi admin saat ini. Jalankan ulang <b>tambah_laporan.py</b>; riwayat baru dimulai dari situ.':'Riwayat dibuat otomatis oleh <b>tambah_laporan.py</b> setiap kali dijalankan. Jalankan sekali untuk memulai.'}</div>`);
@@ -400,10 +412,10 @@ function drawAdm(){const a=anim,r=rst;anim='';rst=null;let pn='';
 if(view==='m'&&D)pn=memHTML();else if(view==='cat')pn=catHTML();else if(view==='gap')pn=gapHTML();else if(view==='wj')pn=wjHTML();else if(view==='keu')pn=keuHTML();else if(view==='lap')pn=lapHTML();else if(view==='rw')pn=logHTML();
 const tb=$('#tb'),o=tb.querySelector('.ab'),x=o?o.scrollLeft:0;tb.classList.remove('hide');tb.innerHTML=admBar();tb.querySelector('.ab').scrollLeft=x;
 paint(pn?`<div class="pn${a==='down'||a==='swap'?' pop':''}">${pn}</div>`:`<div class="df${a==='down'?' mvd':a==='up'?' mvu':''}">${defHTML()}</div>`,r)}
-$('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-lm],[data-st],[data-i],#cp,#pr');if(!t)return;
+$('#ap').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-cf],[data-gf],[data-km],[data-lm],[data-lv],[data-lmenu],[data-st],[data-i],#cp,#pr');if(!t)return;
 if(t.id==='cp'){copyKeu(t);return}if(t.id==='pr'){window.print();return}
 const d=t.dataset;if(d.a!==undefined){tog(d.a);return}
-if(d.cf){catF=d.cf;rst=['c1']}else if(d.gf){gapF=d.gf;rst=['g1']}else if(d.km){keuM=+d.km}else if(d.lm){lapM=+d.lm}else if(d.st){srt=d.st;rst=['pj']}else if(d.i!==undefined){sel=+d.i}
+if(d.cf){catF=d.cf;rst=['c1']}else if(d.gf){gapF=d.gf;rst=['g1']}else if(d.km){keuM=+d.km}else if(d.lm){lapM=+d.lm}else if(d.lv!==undefined){lapV=d.lv;lapMenu=false}else if(d.lmenu!==undefined){lapMenu=!lapMenu}else if(d.st){srt=d.st;rst=['pj']}else if(d.i!==undefined){sel=+d.i}
 draw()});
 $('#tb').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)tog(t.dataset.a)});
 $('#ap').addEventListener('change',e=>{if(e.target.id==='as')openM(e.target.value)});

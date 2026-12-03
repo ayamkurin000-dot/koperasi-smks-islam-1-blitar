@@ -52,6 +52,16 @@ Setiap `tambah_laporan.py` (atau `jalankan_laporan.bat`) dijalankan, aplikasi me
 
 Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mencetak 6 halaman: sampul, Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas, dan Pembagian SHU (dengan kolom tanda tangan Ketua dan Bendahara). Tabel pemeriksaan silang dan catatan internal tidak ikut tercetak. Hasil cetak selalu teks hitam di latar putih, juga saat aplikasi berada di mode gelap. Pilih bulan di tombol Jan sampai Des sebelum mencetak. Persentase SHU dan nama penandatangan dibaca dari Excel (sheet Pemb. SHU dan SPJ SHU), jadi jalankan `jalankan_laporan.bat` lagi kalau berubah.
 
+### Menu pilihan laporan (tampilan admin)
+
+Tombol **Laporan Keuangan** di bilah admin membuka halaman dengan menu dropdown **Pilih laporan**. Sebelum ada yang dipilih, tidak ada laporan yang tampil. Pilih salah satu, maka hanya laporan itu yang ditampilkan; tombol di atasnya (bertuliskan nama laporan) dipakai untuk membuka menu lagi.
+
+Isi menu: **Neraca Lajur**, **Komparatif**, **Rugi-Laba (Hasil Usaha)**, **Neraca**, **Arus Kas**, **Perubahan Ekuitas**, **Pembagian SHU**, **Rencana Laba Rugi (RK dan RAPB)**, **Lampiran RAPB**, **Rekonsiliasi Kas**, dan **Pemeriksaan silang dengan Excel**.
+
+- Pilihan bulan (Jan sampai Des) berlaku untuk semua laporan dan tetap ada saat berpindah laporan.
+- **Neraca Lajur** menampilkan neraca awal, mutasi, dan neraca akhir (debet dan kredit) dari angka yang sama dengan Neraca. **Komparatif** membandingkan angka tahun berjalan dengan akhir tahun lalu, lengkap dengan selisih dan persentase.
+- Tombol **Cetak paket laporan (RAT) / simpan PDF** tetap mencetak paket lengkap (sampul sampai Rencana Laba Rugi dan Lampiran RAPB), apa pun laporan yang sedang dipilih di layar.
+
 ### Rekonsiliasi Kas
 
 Kas di Neraca dihitung sebagai angka penyeimbang, jadi belum tentu sama dengan uang yang sebenarnya ada. Menu **Laporan Keuangan** punya bagian **Rekonsiliasi Kas** yang membandingkan Kas laporan dengan saldo kas dan bank yang sebenarnya.
