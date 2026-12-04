@@ -139,9 +139,9 @@ body,.win,.wh,.wsc{color:#000!important;background:#fff!important;box-shadow:non
 .cover{display:block!important;text-align:center;padding:110px 20px}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}.ttd{display:flex!important}.lp td,.lp th{font-size:12px;padding:3px 8px!important}tr{break-inside:avoid}@page{size:A4;margin:12mm}}
 .pkg{display:none}.lbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.lbar .chip{font-family:inherit}
 .lmenu{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-.lmenu .lg1{padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
-.lmenu .mi{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
-.lmenu .mi.on{background:var(--ac);color:var(--acf,#fff)}
+.lmenu .lg1{padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--acf,#fff);background:var(--ac)}
+.lmenu .mi{display:flex;gap:6px;width:calc(100% - 30px);margin:0 8px 0 22px;text-align:left;padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}.lmenu .lg1+.mi{border-top:0}.lmenu .mi .no{flex:none;min-width:1.5em;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}.lmenu .lg1+.mi{margin-top:4px}.lmenu .mi:has(+.lg1),.lmenu .mi:last-child{margin-bottom:4px}
+.lmenu .mi.on{background:var(--acs);color:var(--text);font-weight:700;box-shadow:inset 4px 0 0 var(--ac)}.lmenu .mi.on .no{color:var(--ac)}
 @media print{.pkg{display:block}}
 .dt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.rk td.tj,.rk th.tj{font-weight:700;border-left:1px solid var(--line)}.rk .tt td{font-weight:800;border-top:2px solid var(--line)}
 @media(max-width:520px){.rk.js td,.rk.js th{padding:7px 5px;font-size:11.5px;white-space:nowrap}.rk.js td:nth-child(2),.rk.js th:nth-child(2){white-space:normal;min-width:92px}}
@@ -215,7 +215,7 @@ let ddOpen='';
 const HGRP=[['Tampilan',[['','Tampilan awal (Sukarela Minus &amp; Rincian Peminjam)']]],['Simpanan',[['js','Jumlah Simpanan'],['wj','Simpanan Wajib']]],['Sukarela',[['sm','Sukarela Minus'],['dn','Sukarela Lebih Kecil / Tidak Setor'],['up','Sukarela Lebih Besar dari Rutin']]],['Pinjaman',[['rp','Rincian Peminjam'],['ang','Angsuran Bolong'],['jasa','Jasa Bolong']]]];
 const LMN=[['Laporan utama',[['nl','Neraca Lajur'],['kp','Komparatif'],['rl','Rugi-Laba (Hasil Usaha)'],['nr','Neraca'],['ak','Arus Kas'],['ek','Perubahan Ekuitas'],['shu','Pembagian SHU']]],['Rencana',[['rk','Rencana Laba Rugi (RK dan RAPB)'],['rp','Lampiran RAPB']]],['Pemeriksaan',[['rc','Rekonsiliasi Kas'],['pc','Pemeriksaan silang dengan Excel']]]];
 function ddHTML(){const G=ddOpen==='rekap'?HGRP:ddOpen==='lap'?LMN:null;if(!G)return'';const cur=ddOpen==='rekap'?homeV:lapV;
-return`<div class="lmenu dd" role="menu">${G.map(g=>`<div class="lg1">${g[0]}</div>${g[1].map(v=>`<button class="mi ${v[0]===cur?'on':''}" data-dd="${ddOpen}|${v[0]}" role="menuitem">${v[1]}</button>`).join('')}`).join('')}</div>`}
+return`<div class="lmenu dd" role="menu">${G.map(g=>`<div class="lg1">${g[0]}</div>${g[1].map((v,n)=>`<button class="mi ${v[0]===cur?'on':''}" data-dd="${ddOpen}|${v[0]}" role="menuitem"><span class="no">${n+1}.</span><span>${v[1]}</span></button>`).join('')}`).join('')}</div>`}
 function admBar(){const B=[['m','Anggota','Tampilan Per Anggota'],['rekap','Home','Home'],['keu','Rekap Keuangan','Rekap Keuangan'],['lap','Laporan Keuangan','Neraca dan Rugi-Laba'],['rw','Riwayat Update','Riwayat update data']];
 return`<div class="ab">${B.map(b=>`<button class="fb ${view===b[0]?'on':''}" data-a="${b[0]}" aria-pressed="${view===b[0]}"${b[0]==='rekap'||b[0]==='lap'?` aria-haspopup="menu" aria-expanded="${ddOpen===b[0]}"`:''} title="${b[2]}">${b[1]}</button>`).join('')}</div>${ddHTML()}`}
 function tog(v){const was=view;window.scrollTo(0,0);
