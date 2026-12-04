@@ -102,7 +102,7 @@ tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
 .wh{padding:10px 16px 8px}.wh h2{margin:0}.wh .sub{margin-top:0}.wh .sub b{color:var(--text);font-weight:700}
 .wt{padding:7px 14px;background:var(--ac);color:var(--acf,#fff)}.wt h2{margin:0;color:inherit;font-size:15px;line-height:1.25;font-weight:700}
-.card>h2:first-child{margin:-18px -18px 12px;padding:7px 14px;border-radius:15px 15px 0 0;background:var(--ac);color:var(--acf,#fff);font-size:15px;line-height:1.25;font-weight:700}.wt.w{background:var(--wr);color:var(--wrs)}
+.card>h2:first-child{margin:-18px -18px 12px;padding:7px 14px;border-radius:15px 15px 0 0;background:var(--ac);color:var(--acf,#fff);font-size:15px;line-height:1.25;font-weight:700}.wt.wn{background:var(--wr);color:var(--wrs)}
 .wf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 16px;border-top:2px solid var(--ac);background:var(--acs);color:var(--text)}.wf span{font-size:13px;font-weight:600}.wf b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.wh .tg{margin:10px 0 0}.wh .chips{margin-top:8px}.wh select{margin-top:10px}
 .wsc{padding:0 14px 14px;overflow:auto}.wsc.lim{max-height:min(44vh,340px)}.wsc.tall{max-height:min(56vh,440px)}.wsc.hs{max-height:min(17vh,130px)}.wsc.hp{max-height:min(24vh,190px)}
 .wsc .ok{padding:2px 2px 0}.wsc>.note:last-child{margin-bottom:0}
@@ -374,8 +374,8 @@ const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-
 const tm=M.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Saldo sukarela</th></tr>${M.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="neg">${rp(a.s)}</td></tr>`).join('')}</table>`:'<div class="ok">Tidak ada simpanan sukarela yang minus.</div>';
 const tp=`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table><div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div>`;
 const sc=`<div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>`;
-const smW=win(`Sukarela Minus - ${M.length} Anggota`,'',tm,{k:'sm',c:'w'});
-const pjW=win(`Rincian Peminjam - ${nP} Peminjam`,'',tp,{k:'pj',h:'lim',head:sc,c:'a',foot:`<span>Total dipinjam Jan–${bs(last)} 2026</span><b>${rp(sB)}</b>`});
+const smW=win(`Sukarela Minus - ${M.length} Anggota`,'',tm,{k:'sm',c:'wn'});
+const pjW=win(`Rincian Peminjam - ${nP} Peminjam`,'',tp,{k:'pj',h:'lim',head:sc,foot:`<span>Total dipinjam Jan–${bs(last)} 2026</span><b>${rp(sB)}</b>`});
 const tj=A.reduce((t,a)=>t+a.tot,0),sm_=k=>A.reduce((t,a)=>t+a[k],0),JS=A.slice().sort(jsS==='nom'?(a,b)=>b.tot-a.tot||a.n-b.n:(a,b)=>a.n-b.n);
 const cl=v=>`<td class="${v<0?'neg':v===0?'z':''}">${v?rp(v):'-'}</td>`,dt=(c,t)=>`<th><i class="dt" style="background:var(--${c})"></i>${t}</th>`;
 const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','Pokok')}${dt('c2','Wajib')}${dt('c3','Sukarela')}${dt('c4','Khusus')}<th class="tj">Jumlah simpanan</th></tr>${JS.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td>${cl(a.pok)}${cl(a.w)}${cl(a.s)}${cl(a.k)}<td class="tj ${a.tot<0?'neg':''}">${rp(a.tot)}</td></tr>`).join('')}<tr class="tt"><td></td><td>JUMLAH (${A.length} anggota)</td>${cl(sm_('pok'))}${cl(sm_('w'))}${cl(sm_('s'))}${cl(sm_('k'))}<td class="tj">${rp(tj)}</td></tr></table><div class="note">Simpanan sukarela yang minus tampil merah dan mengurangi jumlah simpanan. Urut ${jsS==='nom'?'dari simpanan terbesar':'nomor anggota'}.</div>`;
