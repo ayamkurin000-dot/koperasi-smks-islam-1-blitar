@@ -54,13 +54,13 @@ Tombol **Cetak paket laporan (RAT) / simpan PDF** di menu Laporan Keuangan mence
 
 ### Bilah admin dan menu dropdown
 
-Bilah tombol admin satu baris, lebar tombol sama, urutan kiri ke kanan: **Anggota**, **Home**, **Rekap Keuangan**, **Laporan Keuangan**, **Riwayat Update**.
+Bilah tombol admin satu baris, lebar tombol sama, urutan kiri ke kanan: **Anggota**, **Rekap Keuangan**, **Laporan Keuangan**, **Riwayat Update**. (Tombol Home sudah dihapus; seluruh isinya dipindah ke Rekap Keuangan.)
 
-Tombol **Home** dan **Laporan Keuangan** membuka menu dropdown tepat di bawah bilah (bukan kartu berjajar di halaman). Pilih satu item, menu menutup dan hanya isi yang dipilih yang tampil. Menu juga menutup kalau menekan di luar menu, menekan tombolnya lagi, atau menekan Esc.
+Tombol **Rekap Keuangan** dan **Laporan Keuangan** membuka menu dropdown tepat di bawah bilah (bukan kartu berjajar di halaman). Pilih satu item, menu menutup dan hanya isi yang dipilih yang tampil. Menu juga menutup kalau menekan di luar menu, menekan tombolnya lagi, atau menekan Esc.
 
-### Menu Home (tampilan admin)
+### Menu Rekap Keuangan (tampilan admin)
 
-Dropdown **Home** berisi Tampilan awal dan delapan pilihan, dikelompokkan: **Simpanan** (Jumlah Simpanan, Simpanan Wajib), **Sukarela** (Sukarela Minus, Sukarela Lebih Kecil / Tidak Setor, Sukarela Lebih Besar dari Rutin), dan **Pinjaman** (Rincian Peminjam, Angsuran Bolong, Jasa Bolong). Tanpa pilihan, Home otomatis menampilkan dua jendela bertumpuk: **Sukarela Minus** di atas dan **Rincian Peminjam** di bawahnya (urut pinjaman terbesar). Keduanya dibuat setinggi layar HP dan bisa di-scroll di dalam jendelanya, jadi tampil sekaligus. Judul tiap jendela berpita warna dan memuat jumlahnya (mis. "Sukarela Minus - 4 Anggota", "Rincian Peminjam - 72 Peminjam"). Di bawah jendela Rincian Peminjam selalu terlihat **Total sisa pinjaman (keseluruhan)**: jumlah sisa pinjaman semua anggota yang masih berhutang, termasuk pinjaman dari tahun-tahun sebelumnya (bukan hanya pinjaman baru tahun berjalan), sama dengan jumlah baris di daftar. Item **Tampilan awal** di dropdown Home mengembalikan ke tampilan ini.
+Dropdown **Rekap Keuangan** berisi Tampilan awal dan sepuluh pilihan, dikelompokkan dan diberi nomor (nomor mulai dari 1 di tiap kelompok): **Rekap Bulanan** (1. Posisi Simpanan & Pinjaman, 2. Aktivitas per Bulan; keduanya dengan tombol bulan Jan sampai Des dan tombol Salin untuk Excel), **Simpanan** (Jumlah Simpanan, Simpanan Wajib), **Sukarela** (Sukarela Minus, Sukarela Lebih Kecil / Tidak Setor, Sukarela Lebih Besar dari Rutin), dan **Pinjaman** (Rincian Peminjam, Angsuran Bolong, Jasa Bolong). Tanpa pilihan, Rekap Keuangan (yang juga menjadi halaman pertama setelah admin masuk) otomatis menampilkan dua jendela bertumpuk: **Sukarela Minus** di atas dan **Rincian Peminjam** di bawahnya (urut pinjaman terbesar). Keduanya dibuat setinggi layar HP dan bisa di-scroll di dalam jendelanya, jadi tampil sekaligus. Judul tiap jendela berpita warna dan memuat jumlahnya (mis. "Sukarela Minus - 4 Anggota", "Rincian Peminjam - 72 Peminjam"). Di bawah jendela Rincian Peminjam selalu terlihat **Total sisa pinjaman (keseluruhan)**: jumlah sisa pinjaman semua anggota yang masih berhutang, termasuk pinjaman dari tahun-tahun sebelumnya (bukan hanya pinjaman baru tahun berjalan), sama dengan jumlah baris di daftar. Item **Tampilan awal** di dropdown Rekap Keuangan mengembalikan ke tampilan ini.
 
 - **Jumlah Simpanan**: tabel semua anggota dengan kolom No, Nama anggota, Pokok, Wajib, Sukarela, Khusus (rincian seperti kartu "Rincian simpanan" di Tampilan Per Anggota), dan **Jumlah simpanan** di kolom paling kanan, lengkap dengan baris jumlah keseluruhan di bawah. Urutan bawaan dari simpanan terbesar; bisa diganti ke nomor anggota. Simpanan sukarela yang minus tampil merah dan mengurangi jumlah.
 - **Sukarela Minus** dan **Rincian Peminjam**: isinya sama seperti sebelumnya, hanya sekarang tampil setelah tombolnya ditekan.
@@ -94,3 +94,21 @@ Semua angka rupiah di dalam tabel (laporan, rekap, tabel anggota) tampil seperti
 ### Rencana Laba Rugi (RK dan RAPB)
 
 Menu Laporan Keuangan memuat **Rencana Laba Rugi**: realisasi tahun berjalan (dihitung dari data anggota) dibanding rencana tahun depan dan rencana tahun berjalan (dibaca dari sheet Rencana R-L di Excel), lengkap dengan kolom capaian. Ada juga **Lampiran RAPB**: rincian rencana pengeluaran per kelompok (dari sheet Ren. Peng) dan perbandingannya dengan pengeluaran riil (dari sheet Riil Peng). Keduanya ikut tercetak di paket RAT (9 halaman). Jalankan `jalankan_laporan.bat` lagi kalau sheet itu berubah.
+
+### Menu Home untuk anggota
+
+Anggota yang masuk dengan PIN-nya melihat dua tombol di bawah judul: **Simpanan Saya** (posisi simpanan dan pinjaman pribadi, seperti sebelumnya) dan **Home**. Tombol Home hanya ada di tampilan anggota; admin tidak memilikinya (isi Home admin sudah dipindah ke Rekap Keuangan). Home membuka dropdown bernomor (nomor mulai dari 1 di tiap kelompok):
+
+- **Beranda**: 1. Beranda (sambutan dan tiga pengumuman terbaru)
+- **Profil Koperasi**: 1. Tentang Koperasi, 2. Visi & Misi, 3. Susunan Pengurus & Pengawas
+- **Dokumen Legal**: 1. Akta Pendirian, 2. AD & ART, 3. Pengesahan & Legalitas (SK badan hukum, NIK, NPWP, NIB)
+- **Aturan Koperasi**: 1. Keanggotaan, Hak & Kewajiban, 2. Aturan Simpanan, 3. Aturan Pinjaman, 4. Pembagian SHU, 5. Aturan Lain-lain
+- **Informasi**: 1. Pengumuman & Jadwal RAT, 2. Kontak & Layanan, 3. Tanya Jawab
+
+Seluruh isinya ada di file **`info.js`** (dibaca langsung, tanpa enkripsi dan tanpa skrip). Cara mengisi dijelaskan di bagian atas file itu. Bagian yang belum diisi tampil "belum diisi" atau "Informasi ini belum diisi oleh pengurus".
+
+1. Edit `info.js` (nama pengurus, nomor dan tanggal akta, kontak, pengumuman, dst).
+2. Untuk AD & ART dan akta: simpan PDF di folder `dokumen/` di repository, lalu tulis jalurnya di `info.js` (mis. `dokumen/ad-art.pdf`) atau tulis alamat `https://...`. Tombol **Buka dokumen** muncul otomatis.
+3. Upload `info.js` (dan PDF-nya) ke GitHub. `data.js` tidak perlu diubah.
+
+Catatan: `info.js` dan file di folder `dokumen/` bisa dibuka siapa pun yang mengetahui alamat aplikasinya. Jangan unggah dokumen atau data yang bersifat rahasia. Aturan simpanan (pokok Rp100.000, wajib Rp25.000 per bulan, saham Rp15.000) dan persentase SHU 2026 sudah diisi dari Excel 2026; periksa lagi sebelum dipakai, dan ubah di `info.js` bila ada keputusan RAT baru.
