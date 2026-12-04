@@ -367,7 +367,7 @@ const tg={baru:'Baru',ubah:'Ubah',hapus:'Hapus',info:'Info'};
 return win('Riwayat Update',`${E.length} update tercatat, terbaru di atas`,E.map((e,i)=>`<div class="rw" style="padding:12px 0;border-top:1px solid var(--line)"><b>${fm(e.t)}</b>${i===0?' (terbaru)':''}<div style="color:var(--muted);font-size:.86em;margin:2px 0 6px">Excel: ${esc(e.f||'-')}${e.xm?' · disimpan '+fm(e.xm):''} · ${e.n} anggota</div><ul style="margin:0;padding-left:18px">${(e.d||[]).map(x=>`<li style="margin:3px 0"><b>${tg[x[0]]||''}</b> ${esc(x[1])}</li>`).join('')}</ul></div>`).join(''))}
 function defHTML(){const tot=Object.keys(DB).length,L=ALL||[],last=L.length?L[0].R.length-1:11,bln=BL[last];
 const A=L.map(a=>({n:a.n,nm:a.nm,p:Math.max(a.R[last].p,0),pb:a.R[last].pb2,an:a.R[last].an,s:a.R[last].s,pok:a.R[last].pok,w:a.R[last].w,k:a.R[last].k,tot:a.R[last].tot}));
-const sP=A.reduce((t,a)=>t+a.p,0),nP=A.filter(a=>a.p>0).length,sB=A.reduce((t,a)=>t+a.pb,0);
+const sP=A.reduce((t,a)=>t+a.p,0),nP=A.filter(a=>a.p>0).length;
 const P=A.slice().sort(srt==='no'?(a,b)=>a.n-b.n:(a,b)=>b.p-a.p||a.n-b.n);
 const M=A.filter(a=>a.s<0).sort((a,b)=>a.s-b.s||a.n-b.n);
 const warn=nOpen<tot?`<div class="card" style="border-color:var(--wr)"><b>${tot-nOpen} dari ${tot} anggota belum bisa dibuka admin.</b><div class="note">Jalankan workflow “Tambah akun admin” di GitHub (dengan PIN_CSV terbaru) supaya rekap ini lengkap.</div></div>`:'';
@@ -375,7 +375,7 @@ const tm=M.length?`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama
 const tp=`<table class="rk" style="min-width:0"><tr><th>No</th><th>Nama</th><th>Sisa pinjaman</th></tr>${P.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td><td class="${a.p?'':'z'}">${a.p?rp(a.p):'Tidak ada hutang'}</td></tr>`).join('')}</table><div class="note">Urut ${srt==='no'?'nomor anggota':'dari pinjaman terbesar ke terkecil, lalu yang tidak punya hutang (urut nomor anggota)'}.</div>`;
 const sc=`<div class="tg"><button class="chip ${srt==='nom'?'on':''}" data-st="nom">Pinjaman terbesar</button><button class="chip ${srt==='no'?'on':''}" data-st="no">Nomor anggota</button></div>`;
 const smW=win(`Sukarela Minus - ${M.length} Anggota`,'',tm,{k:'sm',c:'wn'});
-const pjW=win(`Rincian Peminjam - ${nP} Peminjam`,'',tp,{k:'pj',h:'lim',head:sc,foot:`<span>Total dipinjam Jan–${bs(last)} 2026</span><b>${rp(sB)}</b>`});
+const pjW=win(`Rincian Peminjam - ${nP} Peminjam`,'',tp,{k:'pj',h:'lim',head:sc,foot:`<span>Total sisa pinjaman (keseluruhan)</span><b>${rp(sP)}</b>`});
 const tj=A.reduce((t,a)=>t+a.tot,0),sm_=k=>A.reduce((t,a)=>t+a[k],0),JS=A.slice().sort(jsS==='nom'?(a,b)=>b.tot-a.tot||a.n-b.n:(a,b)=>a.n-b.n);
 const cl=v=>`<td class="${v<0?'neg':v===0?'z':''}">${v?rp(v):'-'}</td>`,dt=(c,t)=>`<th><i class="dt" style="background:var(--${c})"></i>${t}</th>`;
 const jst=`<table class="rk js"><tr><th>No</th><th>Nama anggota</th>${dt('c1','Pokok')}${dt('c2','Wajib')}${dt('c3','Sukarela')}${dt('c4','Khusus')}<th class="tj">Jumlah simpanan</th></tr>${JS.map(a=>`<tr><td class="n">${a.n}</td><td>${esc(a.nm)}</td>${cl(a.pok)}${cl(a.w)}${cl(a.s)}${cl(a.k)}<td class="tj ${a.tot<0?'neg':''}">${rp(a.tot)}</td></tr>`).join('')}<tr class="tt"><td></td><td>JUMLAH (${A.length} anggota)</td>${cl(sm_('pok'))}${cl(sm_('w'))}${cl(sm_('s'))}${cl(sm_('k'))}<td class="tj">${rp(tj)}</td></tr></table><div class="note">Simpanan sukarela yang minus tampil merah dan mengurangi jumlah simpanan. Urut ${jsS==='nom'?'dari simpanan terbesar':'nomor anggota'}.</div>`;
