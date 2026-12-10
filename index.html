@@ -440,13 +440,30 @@ return[
 ['Riwayat bulanan',`${ov(`<table><tr><th class="c0">Bulan</th><th class="c1">Wajib</th><th class="c2">Sukarela +</th><th class="c3">Sukarela −</th><th class="c4">Angsuran</th><th class="c5">Pinjaman baru</th><th class="c6">Total simpanan</th><th class="c7">Sisa pinjaman</th></tr>
 ${R.map(x=>`<tr class="${x.i===sel?'on':''}"><td class="c0">${BL[x.i]}</td><td class="c1">${rp(x.wj)}</td><td class="c2">${rp(x.sim)}</td><td class="c3">${rp(x.amb)}</td><td class="c4">${rp(x.ang)}</td><td class="c5">${rp(x.pb)}</td><td class="c6">${rp(x.tot)}</td><td class="c7">${rp(Math.max(x.p,0))}</td></tr>`).join('')}</table>`)}
 <div class="note">Saham dihitung dari total simpanan tiap bulan dibagi Rp15.000. Bila ada selisih, hubungi pengurus koperasi.</div>`,{k:'m4',h:'tall'}]]}
+/* ===== Bolong untuk anggota: Angsuran, Jasa, Sukarela =====
+   Bulan baru ikut dihitung setelah tanggal 20 lewat (mulai tgl 21, WIB). Contoh: sebelum 21 Desember hitungan berhenti di Nopember. */
+const TAHUN_DATA=2026;
+function cutHari(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(x=>{if(x.type!=='literal')p[x.type]=+x.value});
+if(p.year>TAHUN_DATA)return 11;if(p.year<TAHUN_DATA)return -1;return Math.min(11,p.month-1-(p.day>=21?0:1))}
+function bolongCards(){const m=D.m,c=Math.min(cutHari(),m.length-1),op=i=>i?R[i-1].p:R[0].p+R[0].ang-R[0].pb;
+const ang=[],jasa=[];for(let i=0;i<=c;i++){const h=op(i);if(h<=0)continue;if(m[i][5]===0)ang.push([i,h]);if(m[i][7]+m[i][8]===0)jasa.push([i,h])}
+const su=c>=0?analisaSuk({m:m},c):{r:0,ex:[]},suk=su.ex.filter(z=>z[1]<su.r);
+const rng=c>=0?(c>0?`Januari–${BL[c]}`:BL[0])+' '+TAHUN_DATA:'',nx=c>=0&&c<11?`${BL[c+1]} mulai dihitung tanggal 21 ${BL[c+1]}.`:'';
+const info=`<div class="note">${c>=0?`Dihitung ${rng}.`:'Belum ada bulan yang dihitung.'} Bulan baru dihitung setelah tanggal 20 lewat.${nx?' '+nx:''}</div>`;
+const wrap=h=>`<div style="display:flex;flex-wrap:wrap;gap:6px">${h}</div>`;
+const bd=t=>`<span class="bd k">${t}</span>`;
+const box=(j,lst,ok,ket,tk)=>[j,c<0?`<div class="sub">Belum ada bulan yang dihitung.</div>`:`${lst.length?`<div class="sub" style="margin-bottom:8px"><b>${lst.length} bulan</b> ${tk}</div>${wrap(lst.map(z=>bd(z)).join(''))}`:`<div class="ok">${ok}</div>`}<div class="note">${ket}</div>${info}`];
+return[
+box('Angsuran Bolong',ang.map(z=>`${bs(z[0])} · hutang ${rp(z[1])}`),'Tidak ada bulan bolong. Angsuran Anda lancar ✓','Bolong = pada awal bulan masih punya sisa pinjaman, tetapi angsuran bulan itu Rp0.','angsuran bolong'),
+box('Jasa Bolong',jasa.map(z=>`${bs(z[0])} · hutang ${rp(z[1])}`),'Tidak ada bulan bolong. Jasa pinjaman Anda lancar ✓','Bolong = pada awal bulan masih punya sisa pinjaman, tetapi partisipasi jasa bulan itu Rp0. Selama pinjaman belum lunas, jasa wajib dibayar.','jasa bolong'),
+box('Sukarela Bolong',suk.map(z=>`${bs(z[0])} · ${z[1]===0?'tidak setor':'kurang '+rp(su.r-z[1])}`),su.r>0?'Tidak ada bulan bolong. Setoran sukarela Anda sesuai rutin ✓':'Belum ada setoran sukarela rutin yang bisa dijadikan patokan.',su.r>0?`Bolong = setoran sukarela bulan itu lebih kecil dari nominal rutin Anda (${rp(su.r)} per bulan, yaitu setoran yang paling sering) atau tidak setor.`:'Bolong dihitung dari nominal rutin, yaitu setoran sukarela yang paling sering.','sukarela bolong')]}
 function draw(){if(ADMK){drawAdm();return}
 const tb=$('#tb'),ob=tb.querySelector('.ab'),xb=ob?ob.scrollLeft:0;tb.classList.remove('hide');tb.innerHTML=memBar();tb.querySelector('.ab').scrollLeft=xb;
 if(mV==='h'){$('#ap').innerHTML=infoHTML(mH);return}
 const r=R[sel],sel_=BL[sel];
 $('#ap').innerHTML=`<div class="top"><div><div class="sub">No. Anggota ${D.n}</div><div class="hi">${D.nm}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div></div>
 ${mchips()}
-${mkpi(r)}`+mcards(false).map(c=>`<div class="card"><h2>${c[0]}</h2>${c[1]}</div>`).join('')}
+${mkpi(r)}`+(()=>{const cs=mcards(false);cs.splice(2,0,...bolongCards());return cs})().map(c=>`<div class="card"><h2>${c[0]}</h2>${c[1]}</div>`).join('')}
 function memHTML(){const r=R[sel],sel_=BL[sel],ks=Object.keys(DB).sort((a,b)=>a-b);
 const opts=ks.map(k=>`<option value="${k}" ${k==lastNo?'selected':''}>${k}${ROSTER&&ROSTER[k]?' – '+esc(ROSTER[k]):''}</option>`).join('');
 return win('Tampilan Per Anggota','Pilih satu anggota',`<div class="mh"><div class="sub">No. Anggota ${esc(D.n!=null?D.n:lastNo)}</div><div class="hi">${esc(D.nm)}</div><div class="sub">Posisi per akhir ${sel_} 2026</div></div>${mchips()}${mkpi(r)}`,{k:'m0',head:`<select id="as" aria-label="Pilih anggota">${opts}</select>`})
